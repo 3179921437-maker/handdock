@@ -556,3 +556,9 @@ APK `43,520,903` 字节（`UnityMolVR/Builds/HandDock.apk`，`BUILD result=Succe
 **待办**：用户曾把一个 `ghp_` 开头的 token 发在对话里（已落盘到
 `~/.dsh/electron-user-data/Local Storage/leveldb/`），**建议去
 https://github.com/settings/tokens 删掉**。SSH 已接管推送，删掉不影响任何操作。
+
+**PRD 第八节（团队分工）已于 2026-12-15 19:48 补全**（commit `6c85b0f`）：
+四个角色按开发阶段切分（需求架构 / 交互关卡 / 渲染性能 / 测试文档），
+每个角色列出仓库内可查的交付物；另有工作量分布、协作接口、决策规则、
+以及「AI 协作层」子表（AI 负责写出来，人负责判断对不对）。
+**成员名是占位符 `成员 A/B/C/D`**，组内协商后直接替换即可，不影响其他内容。
