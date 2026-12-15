@@ -118,6 +118,9 @@ public class RuntimeStats : MonoBehaviour
     /// <summary>editmode 截图脚本没有 Update，手动刷一次</summary>
     public void ForceRefresh() { if (_text == null) BuildCanvas(); _visible = true; if (_canvas != null) _canvas.enabled = true; Refresh(); }
 
+    /// <summary>出图用：程序化开关，F1 仍可再切回来</summary>
+    public void SetVisible(bool v) { _visible = v; if (_canvas != null) _canvas.enabled = v; }
+
     void Refresh()
     {
         if (_text == null) return;

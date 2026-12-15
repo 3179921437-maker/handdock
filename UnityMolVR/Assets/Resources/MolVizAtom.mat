@@ -27,14 +27,19 @@ Material:
     m_Floats:
     - _Alpha: 1
     - _ClipOn: 1
+    - _FogFar: 190
+    - _FogNear: 60
     - _FocusOn: 1
     - _FocusRadius: 15
     - _RimPower: 2.5
     - _RimStrength: 0.35
+    - _SpecPower: 42
+    - _SpecStrength: 0.3
     m_Colors:
     - _Ambient: {r: 0.15999997, g: 0.16999996, b: 0.20999995, a: 1}
     - _ClipPlane: {r: -0.44169423, g: -0.28880012, b: 0.849412, a: -26.204206}
     - _Color: {r: 1, g: 1, b: 1, a: 1}
     - _FocusCenter: {r: -9.191565, g: 15.9062605, b: 27.946478, a: 0}
+    - _FogColor: {r: 0.043, g: 0.051, b: 0.078, a: 1}
     - _LightDir: {r: 0.4, g: 0.7, b: -0.55, a: 0}
   m_BuildTextureStacks: []

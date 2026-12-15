@@ -21,6 +21,21 @@ public class EnergyView : MonoBehaviour
     /// <summary>总开关（关掉后原子恢复元素本色，用于对比调试）</summary>
     public bool Enabled = true;
 
+    /// <summary>
+    /// 配体的常驻底光（青蓝）。没有它的话，配体在满屏灰白蛋白球里就是"又一组小球"，
+    /// 玩家看不出哪个才是要拖的东西——这是可用性问题，不是审美问题。
+    /// 与按能量算出来的红/绿光叠加，弱接触时也能一眼认出配体。
+    /// </summary>
+    public Color LigandBaseGlow = new Color(0.015f, 0.045f, 0.075f);
+
+    /// <summary>
+    /// 配体的身份色。满屏灰白蛋白球里，玩家必须先认出"哪一坨是要拖的东西"，
+    /// 这是可用性不是审美。做法是给配体底色掺一层固定青色，再叠能量热度——
+    /// 元素色（氧红/氮蓝）仍然透得出来，只是整体偏青。
+    /// </summary>
+    public Color LigandTint = new Color(0.26f, 0.86f, 1.00f);
+    public float LigandTintAmount = 0.45f;
+
     /// <summary>能量到多少算"满分好接触"（kcal/mol，负数为好）</summary>
     public float GoodFull = -2.0f;
 
@@ -85,14 +100,22 @@ public class EnergyView : MonoBehaviour
             // 否则整瓶药都糊成一片钢蓝，反而看不出谁是哪个原子。
             float heat = Mathf.Clamp01(Mathf.Abs(_smooth[i]) / 1.6f);
             Color bc = (baseCol != null && i < baseCol.Length) ? baseCol[i] : c;
-            _colors[i] = Color.Lerp(bc, c, 0.72f * heat);
+            // 身份色：先把元素色往青里拉，让配体在一堆灰白球里能被一眼认出；
+            // 再叠能量热度。顺序不能反——先染热度会把"这是配体"的信息盖掉。
+            bc = Color.Lerp(bc, LigandTint, LigandTintAmount);
+            // 只染到 45%：满额染色会把整瓶药糊成同一种绿，
+            // 分不出哪个是氧、哪个是碳，也看不出球与球的分界。
+            _colors[i] = Color.Lerp(bc, c, 0.45f * heat);
 
             // 强度：好接触 = 绿光，撞 = 红光，没接触 = 不发光。
             // 原子本身仍保留元素色，发光只是"透出来"的一层。
+            // 上限刻意压得很低（0.28/0.55）：配体在正确姿态下每颗原子都"接触良好"，
+            // 满强度自发光会把整瓶药顶成一块发白的薄荷色橡皮泥——元素色、球与球的
+            // 分界全部消失，反而比不加还难读。绿光只做一层"透亮"的暗示。
             float w = _smooth[i] < 0f
-                ? Mathf.Clamp01(-_smooth[i] / 0.8f) * 0.95f
-                : Mathf.Clamp01(_smooth[i] / 1.5f) * 1.25f;
-            _glow[i] = new Color(c.r * w, c.g * w, c.b * w, 1f);
+                ? Mathf.Clamp01(-_smooth[i] / 0.8f) * 0.28f
+                : Mathf.Clamp01(_smooth[i] / 1.5f) * 0.55f;
+            _glow[i] = new Color(c.r * w, c.g * w, c.b * w, 1f) + LigandBaseGlow;
         }
 
         if (Enabled) { Ligand.SetColors(_colors); Ligand.SetGlowColors(_glow); }

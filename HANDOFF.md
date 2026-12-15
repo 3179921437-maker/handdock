@@ -1,6 +1,6 @@
 # 元宇宙课程大作业 —— VR 分子对接人机协同工具
 
-更新：2026-12-14 21:37 · DSH
+更新：2026-12-15 21:06 · DSH
 
 ## 目标
 开题已顺延到 **2027-01-05～07**（原 2026-12-10 取消），交付 **14 页 PPT**（按老师模板四段式：为什么做 / 做什么 /
@@ -51,8 +51,11 @@
 - `CamGoSetup` 必须按"实际可见半径"取景，开口袋聚焦后还按整蛋白取景会缩成一小坨。
 - Metal 下 `gl_FrontFacing` 不可用、VFACE 不能进 v2f 结构体，只能写成
   `fixed4 frag(v2f i, fixed vface : VFACE)`。
-- `Graphics.DrawMeshInstanced` 在 batchmode 里不执行，必须走 CommandBuffer；
-  `AddComponent` 不触发 `Awake`，要显式 `EnsureInit()`；batchmode 里 `LateUpdate` 不跑，
+- **（2026-12-15 更正，旧结论说反了）** batchmode 离屏出图：**CommandBuffer 一个像素都不画**
+  （用 `Unlit/Color` 洋红巨球做对照，`cb_magenta_px=0`），而 `Graphics.DrawMeshInstanced` 的
+  **立即模式**可以。做法：`DockingDemo.DrawNow()`（内部 `Protein/Ligand/Sparks/FieldPoints/Ghost.DrawNow(Cam)`）
+  在 `Cam.Render()` **之前**调一次。任何"像素 0.00%"先怀疑台架，别改产品代码。
+- `AddComponent` 不触发 `Awake`，要显式 `EnsureInit()`；batchmode 里 `LateUpdate` 不跑，
   HUD 要手动 `RefreshHud()`。
 
 ## 文件地图

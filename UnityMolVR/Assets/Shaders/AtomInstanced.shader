@@ -13,6 +13,11 @@ Shader "MolViz/AtomInstanced"
         _FocusOn ("Focus Enabled", Float) = 0
         _FocusCenter ("Focus Center (world)", Vector) = (0,0,0,0)
         _FocusRadius ("Focus Radius (A)", Float) = 16
+        _FogColor ("Fog Color", Color) = (0.031, 0.039, 0.063, 1)
+        _FogNear ("Fog Near (world)", Float) = 60
+        _FogFar ("Fog Far (world)", Float) = 190
+        _SpecPower ("Specular Power", Float) = 42
+        _SpecStrength ("Specular Strength", Float) = 0.30
     }
 
     SubShader
@@ -67,6 +72,11 @@ Shader "MolViz/AtomInstanced"
             float _FocusOn;
             float4 _FocusCenter;
             float _FocusRadius;
+            float4 _FogColor;
+            float _FogNear;
+            float _FogFar;
+            float _SpecPower;
+            float _SpecStrength;
 
             v2f vert(appdata v)
             {
@@ -124,8 +134,22 @@ Shader "MolViz/AtomInstanced"
                 float3 V = normalize(_WorldSpaceCameraPos.xyz - i.posWS);
                 float rim = pow(1.0 - saturate(dot(n, V)), _RimPower) * _RimStrength * (1.0 - backFace);
 
+                // 镜面高光：球面反射一个方向光，给每颗原子一个"湿亮"的高光点。
+                // 没有它，漫反射球在纯色背景上就是一片哑光圆斑，读起来像贴图不像实体。
+                float3 H = normalize(L + V);
+                float spec = pow(saturate(dot(n, H)), _SpecPower) * _SpecStrength * (1.0 - backFace);
+
                 // 漫反射峰值压到 ~0.62，保证亮面仍是本色而不是被削顶成白色
-                float3 c = baseCol * (ambient + diff * 0.62) + rim * float3(0.35, 0.42, 0.58);
+                float3 c = baseCol * (ambient + diff * 0.62)
+                         + rim * float3(0.35, 0.42, 0.58)
+                         + spec * lerp(float3(1,1,1), baseCol, 0.35);
+
+                // 距离雾：远处的原子向背景色收拢。这是"有纵深"最关键的一笔——
+                // 没有它，前后两层原子亮度一样，整个分子看起来是平的一片。
+                float dist = distance(i.posWS, _WorldSpaceCameraPos.xyz);
+                float fog = saturate((dist - _FogNear) / max(_FogFar - _FogNear, 1.0));
+                fog = fog * fog;                       // 平方：近处几乎不受影响
+                c = lerp(c, _FogColor.rgb, fog * 0.55);
 
                 // 剖面：丢掉平面法线正侧的原子，让相机这一半的蛋白壁消失，
                 // 露出结合口袋内部。蛋白单独开，配体不开。
@@ -141,7 +165,12 @@ Shader "MolViz/AtomInstanced"
                     if (dot(i.posWS, _ClipPlane.xyz) + _ClipPlane.w > 0) discard;
                 }
 
-                c += glow;
+                // 自发光用 screen 混合（c + glow - c*glow）而不是直接相加：
+                // 直接相加会让"好接触"的绿光把整颗球顶到 1.0 削顶成白块。
+                // 但 screen 对暗面的抬升太强（c=0.2、glow=0.3 → 0.44），
+                // 球会失去明暗层次、糊成一块发光的橡皮泥，所以再乘一个
+                // "朝阳面加权"的系数：亮面吃满自发光，背光面只留三成。
+                c = c + glow * (0.30 + 0.70 * diff) - c * glow * (0.30 + 0.70 * diff);
                 return fixed4(c, _Alpha);
             }
             ENDCG

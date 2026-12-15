@@ -85,6 +85,7 @@ public class GameApp : MonoBehaviour
         BuildUi();
         Debug.Log("BOOT step=showselect");
         ShowSelect();
+        DebugFlags.ApplyClean();   // -clean 出图：隐藏自检面板与教学引导
         Debug.Log("BOOT step=done");
         if (HasArg("-autoshot")) { Debug.Log("AUTOSHOT boot start"); StartCoroutine(AutoShot()); }
     }
@@ -269,6 +270,7 @@ public class GameApp : MonoBehaviour
         if (VrRig.WorldUiEnabled) RerigCanvas();
 
         Toast(lv.Briefing);
+        DebugFlags.ApplyClean();   // -clean：换关后重建的 UI 再隐藏一次
         ShowTip(VrRig.XrPresent
             ? "右手扳机按住并拖动 = 抓住配体\n左手摇杆或转身 = 换视角\n把配体放进口袋、摆到晶体构象附近"
             : "左键拖动 = 移动配体\n右键拖动 = 转动视角\nShift+左键 = 转配体，滚轮推近，ENTER 判分", 7f);
@@ -277,6 +279,7 @@ public class GameApp : MonoBehaviour
 
     public void ShowTip(string text, float seconds)
     {
+        if (DebugFlags.Clean) return;   // 出图模式不要居中大段提示
         if (_tipText == null) return;
         _tipText.text = text;
         _tipText.gameObject.SetActive(true);
@@ -406,6 +409,7 @@ public class GameApp : MonoBehaviour
 
     void Toast(string s)
     {
+        if (DebugFlags.Clean) return;   // 出图模式：右上角提示也关掉
         if (_toastText == null) return;
         _toastText.text = s;
         _toastUntil = Time.time + 3.2f;
@@ -498,6 +502,7 @@ public class GameApp : MonoBehaviour
         rt.anchoredPosition = Vector2.zero;
         var bg = go.AddComponent<Image>();
         bg.color = new Color(0.03f, 0.045f, 0.07f, 0.94f);
+        UiSkin.Skin(go, new Color(0.38f, 0.56f, 0.86f, 0.50f), 1.6f, true, 0.60f, 5f);
         _resultGroup = go.AddComponent<CanvasGroup>();
 
         Font font = UiFont.Get();

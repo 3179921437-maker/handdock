@@ -84,7 +84,11 @@ public class MoleculeRenderer : MonoBehaviour
         // 优先用 Resources 里的材质资产：它的 shader 一定被打进包，
         // 而 Shader.Find("MolViz/...") 在没有资产引用时会被构建剔除（编辑器里却找得到）。
         var resMat = Resources.Load<Material>("MolVizAtom");
-        if (!DebugFlags.PlainMat && resMat != null && resMat.shader != null && resMat.shader.isSupported) _mat = resMat;
+        // 必须 clone：蛋白和配体是两个 MoleculeRenderer，共用同一个 Material 资产时，
+        // 蛋白 SetClip/SetFocus 写的 _ClipOn/_FocusOn 会一起作用到配体身上——
+        // 结果配体正面被剖面切掉，只剩球内壁的暗面，看上去就是几个"大黑球"。
+        if (!DebugFlags.PlainMat && resMat != null && resMat.shader != null && resMat.shader.isSupported)
+            _mat = new Material(resMat) { enableInstancing = true };
 
         Shader sh = null;
         var found = new List<string>();
@@ -268,6 +272,16 @@ public class MoleculeRenderer : MonoBehaviour
         _mat.SetFloat("_FocusRadius", radius);
     }
 
+    /// <summary>距离雾：near/far 是世界单位，颜色一般取相机背景色，远了才融得进去</summary>
+    public void SetFog(float near, float far, Color color)
+    {
+        EnsureInit();
+        if (_mat == null) return;
+        _mat.SetFloat("_FogNear", near);
+        _mat.SetFloat("_FogFar", far);
+        _mat.SetColor("_FogColor", color);
+    }
+
     /// <summary>兼容旧接口：用现成的矩阵批直接铺（不再按颜色分组）</summary>
     public void SetBatches(Dictionary<Color32, List<Matrix4x4>> batches)
     {
@@ -293,6 +307,29 @@ public class MoleculeRenderer : MonoBehaviour
                 _baseColors[k] = c;
                 _mats[k++] = m;
             }
+        }
+    }
+
+    /// <summary>
+    /// 立即提交本帧绘制（不经过 CommandBuffer）。
+    /// batchmode/编辑器脚本里 CommandBuffer 挂到相机上经常一个像素都不画，
+    /// 而 Graphics.DrawMeshInstanced 是立即模式，配合 Cam.Render() 一定生效。
+    /// </summary>
+    public void DrawNow(Camera cam)
+    {
+        DrawCallsThisFrame = 0;
+        if (_mat == null || _mats == null || _mats.Length == 0 || cam == null) return;
+        for (int off = 0; off < _mats.Length; off += 1023)
+        {
+            int n = Mathf.Min(1023, _mats.Length - off);
+            UploadChunk(off, n);
+            _mpb.SetVectorArray("_Color", _colorChunk);
+            _mpb.SetVectorArray("_Glow", _glowChunk);
+            _mpb.SetVectorArray("_Reveal", _revealChunk);
+            Graphics.DrawMeshInstanced(_sphereMesh, 0, _mat, _matChunk, n, _mpb,
+                UnityEngine.Rendering.ShadowCastingMode.Off, false, 0, cam,
+                UnityEngine.Rendering.LightProbeUsage.Off);
+            DrawCallsThisFrame++;
         }
     }
 

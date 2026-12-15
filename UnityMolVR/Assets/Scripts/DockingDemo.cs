@@ -23,7 +23,7 @@ public class DockingDemo : MonoBehaviour
 
     [Header("外观")]
     public float ProteinAtomScale = 0.26f;
-    public float LigandAtomScale = 0.42f;
+    public float LigandAtomScale = 0.34f;
     public bool ShowHydrogens = false;
     public Color Background = new Color(0.043f, 0.051f, 0.078f, 1f);
 
@@ -154,6 +154,8 @@ public class DockingDemo : MonoBehaviour
         RenderSettings.ambientMode = UnityEngine.Rendering.AmbientMode.Flat;
         RenderSettings.ambientLight = new Color(0.30f, 0.33f, 0.40f);
 
+        BuildBackdrop(camGo);
+
         // ---------- 分子 ----------
         var pGo = new GameObject("Protein");
         ProteinMol = prot;
@@ -169,6 +171,11 @@ public class DockingDemo : MonoBehaviour
         Ligand.AtomScale = LigandAtomScale;
         Ligand.ShowHydrogens = ShowHydrogens;
         Ligand.SetMolecule(lig);
+        // 配体永远不参与剖面/口袋聚焦：这两个是蛋白专用的"看进洞里"的手段。
+        // 材质资产里序列化着 _ClipOn=1/_FocusOn=1，不显式关掉的话配体会被切掉正面，
+        // 只剩球内壁的暗面，在画面上就是几颗大黑球。
+        Ligand.SetClip(false, Vector4.zero);
+        Ligand.SetFocus(false, Vector3.zero, 9999f);
 
         // 入场波纹的延迟：按"离口袋中心的距离"分配，靠近口袋的原子先出现
         Vector3 revealOrigin = lig.Centroid();
@@ -254,6 +261,73 @@ public class DockingDemo : MonoBehaviour
         var dir = new Vector3(0.52f, 0.34f, -1f).normalized;
         camGo.transform.position = center + dir * (radius * FramingDistance);
         camGo.transform.LookAt(center, Vector3.up);
+
+        // 雾的远近按取景半径缩放：写死数值的话，小关（半径十几埃）整片不起雾、
+        // 大关（两万原子）又会糊成一团。
+        // 起雾点必须落在**分子前半表面之后**，否则正面原子也被压暗，整片发灰、
+        // 颜色读不出来（踩过：按相机距离的倍数设，近处就已经开始起雾）。
+        // 相机到中心 = radius * FramingDistance，分子前表面在 camDist - radius，
+        // 所以从 camDist - 0.2r 起雾、到 camDist + 1.8r 结束，只压后半。
+        ApplyFogScale(radius * FramingDistance, radius);
+    }
+
+    /// <summary>把距离雾调到「分子前半表面之后 → 后表面再往后」这一段</summary>
+    void ApplyFogScale(float camDist, float radius)
+    {
+        float near = Mathf.Max(camDist - radius * 0.20f, camDist * 0.55f);
+        float far = camDist + radius * 1.80f;
+        if (Protein != null) Protein.SetFog(near, far, Background);
+        if (Ligand != null) Ligand.SetFog(near, far, Background);
+    }
+
+    /// <summary>
+    /// 背景幕布：相机前方一块全屏面片，画竖直渐变 + 中心柔光。
+    /// 挂在相机下、每帧贴到近裁面稍前的位置，所以永远铺满画面且不参与深度。
+    /// 不用 Camera.backgroundColor 是因为纯色没有空气感，是"截图味"的主要来源之一。
+    /// </summary>
+    void BuildBackdrop(GameObject camGo)
+    {
+        // 必须从 Resources 取材质：只用 Shader.Find 的话，这个 shader 在构建时
+        // 因为没有任何资产引用而被剥离，运行时 Find 返回 null，背景幕布直接消失
+        // （AtomInstanced 上面那段注释说的就是同一个坑）。
+        var mat = Resources.Load<Material>("MolVizBackdrop");
+        if (mat == null || mat.shader == null || !mat.shader.isSupported) return;
+
+        var go = new GameObject("Backdrop");
+        go.transform.SetParent(camGo.transform, false);
+        go.transform.localPosition = new Vector3(0f, 0f, Cam.nearClipPlane + 0.05f);
+        go.transform.localRotation = Quaternion.identity;
+
+        var mf = go.AddComponent<MeshFilter>();
+        var mr = go.AddComponent<MeshRenderer>();
+        mr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+        mr.receiveShadows = false;
+        mr.lightProbeUsage = UnityEngine.Rendering.LightProbeUsage.Off;
+        mr.reflectionProbeUsage = UnityEngine.Rendering.ReflectionProbeUsage.Off;
+        mr.sharedMaterial = mat;
+        _backdrop = mr;
+
+        // 面片尺寸按视场算：近裁面处能覆盖整个视锥即可
+        float h = 2f * Mathf.Tan(Cam.fieldOfView * 0.5f * Mathf.Deg2Rad) * (Cam.nearClipPlane + 0.05f) * 1.15f;
+        float w = h * 1.9f;
+        mf.sharedMesh = QuadMesh(w, h);
+    }
+
+    MeshRenderer _backdrop;
+
+    /// <summary>一张单位四边形（-0.5~0.5），UV 0~1</summary>
+    static Mesh QuadMesh(float w, float h)
+    {
+        var m = new Mesh { name = "BackdropQuad" };
+        float x = w * 0.5f, y = h * 0.5f;
+        m.vertices = new[] {
+            new Vector3(-x, -y, 0f), new Vector3(x, -y, 0f),
+            new Vector3(x, y, 0f), new Vector3(-x, y, 0f)
+        };
+        m.uv = new[] { new Vector2(0, 0), new Vector2(1, 0), new Vector2(1, 1), new Vector2(0, 1) };
+        m.triangles = new[] { 0, 2, 1, 0, 3, 2 };
+        m.RecalculateBounds();
+        return m;
     }
 
     // ------------------------------------------------------------------
@@ -274,6 +348,11 @@ public class DockingDemo : MonoBehaviour
         canvasGo.AddComponent<GraphicRaycaster>();
 
         Font font = UiFont.Get();
+
+        // 暗角：压暗四角，把视线收到分子上。必须在所有面板之前建（SetAsFirstSibling），
+        // 否则会盖住 HUD 文字。
+        UiSkin.Vignette(canvasGo.transform, 0.52f);
+
         // 左上：分数面板
         var panel = NewRect("ScorePanel", canvasGo.transform, new Vector2(0, 1), new Vector2(0, 1),
                             new Vector2(28, -28), new Vector2(430, 186), new Vector2(0, 1));
@@ -296,7 +375,7 @@ public class DockingDemo : MonoBehaviour
 
         // 分数卡下方：五项分解（高斯/排斥/色散/氢键/疏水）
         var termPanel = NewRect("TermPanel", canvasGo.transform, new Vector2(0, 1), new Vector2(0, 1),
-                                new Vector2(28, -226), new Vector2(430, 186), new Vector2(0, 1));
+                                new Vector2(28, -226), new Vector2(430, 196), new Vector2(0, 1));
         var tbg = termPanel.gameObject.AddComponent<Image>();
         tbg.color = new Color(0.055f, 0.065f, 0.095f, 0.78f);
         AddCorner(termPanel.gameObject);
@@ -314,9 +393,17 @@ public class DockingDemo : MonoBehaviour
             _termTexts[i].text = termNames[i] + "   —";
         }
 
-        // 底部：操作提示（两行、字号调小，保证 1280 宽下不越界也不压住判定行）
-        var bar = NewRect("Bar", canvasGo.transform, new Vector2(0.5f, 0), new Vector2(0.5f, 0),
-                          new Vector2(0, 10), new Vector2(1020, 46), new Vector2(0.5f, 0));
+        // 底部：操作提示。套一层卡片承托——直接贴在背景上的小字看起来像"没做完"，
+        // 有面板托着才像 HUD 的一部分。尺寸比文字块四周各大 14/8，圆角不压字。
+        var barPanel = NewRect("BarPanel", canvasGo.transform, new Vector2(0.5f, 0), new Vector2(0.5f, 0),
+                               new Vector2(0, 8), new Vector2(1048, 62), new Vector2(0.5f, 0));
+        // Skin() 要求面板自己已有 Image（它只换 sprite/type，不创建组件）
+        var barBg = barPanel.gameObject.AddComponent<Image>();
+        barBg.color = new Color(0.07f, 0.10f, 0.16f, 0.72f);
+        barBg.raycastTarget = false;
+        UiSkin.Skin(barPanel.gameObject, new Color(0.34f, 0.50f, 0.78f, 0.30f), 1.3f, true, 0.42f, 2f);
+        var bar = NewRect("Bar", barPanel.transform, new Vector2(0.5f, 0), new Vector2(0.5f, 0),
+                          new Vector2(0, 8), new Vector2(1020, 46), new Vector2(0.5f, 0));
         var bt = NewText("BarText", bar, new Vector2(0, -3), new Vector2(1008, 42), 15,
                          new Color(0.55f, 0.62f, 0.74f), font);
         bt.alignment = TextAnchor.MiddleCenter;   // 两行都要居中，否则第二行会贴左
@@ -448,9 +535,8 @@ public class DockingDemo : MonoBehaviour
 
     static void AddCorner(GameObject go)
     {
-        var outline = go.AddComponent<Outline>();
-        outline.effectColor = new Color(0.30f, 0.46f, 0.72f, 0.55f);
-        outline.effectDistance = new Vector2(1.5f, -1.5f);
+        // 圆角 + 细描边 + 柔和投影，替掉原来的直角 Outline（见 UiSkin 注释）
+        UiSkin.Skin(go, new Color(0.34f, 0.52f, 0.80f, 0.42f), 1.4f, true, 0.50f, 3f);
     }
 
     /// <summary>把剖面平面更新为「垂直于视线、过口袋中心」</summary>
@@ -524,6 +610,11 @@ public class DockingDemo : MonoBehaviour
             }
         }
         if (Orbit != null) Orbit.StepIntro(dt);
+
+        // 能量可视化（逐原子上色 / 火花 / 音效）必须每帧驱动。
+        // EnergyView 自己不带 Update——它只是纯函数式的"读控制器、写渲染器"，
+        // 由这里统一推进，避免和本类的动画步进各走一遍导致双倍速。
+        if (Energy != null) Energy.Refresh(dt);
 
         // 抓取脉冲：按住配体时原子略微放大
         float holdTarget = (Controller != null && Controller.IsHolding) ? 1f : 0f;
@@ -854,6 +945,20 @@ public class DockingDemo : MonoBehaviour
         if (Sparks != null) Sparks.AppendTo(_cb);
         if (FieldPoints != null) FieldPoints.AppendTo(_cb);
         if ((GhostOn || _ghostAlpha > 0.001f) && Ghost != null) Ghost.AppendTo(_cb);
+    }
+
+    /// <summary>
+    /// 立即模式出图：batchmode 里 CommandBuffer 挂相机上常常一个像素都不画
+    /// （实测连 Unlit/Color 的对照球都是 0 像素），所以截图走 Graphics.DrawMeshInstanced。
+    /// </summary>
+    public void DrawNow()
+    {
+        if (Protein == null || Ligand == null) return;
+        Protein.DrawNow(Cam);
+        Ligand.DrawNow(Cam);
+        if (Sparks != null) Sparks.DrawNow(Cam);
+        if (FieldPoints != null) FieldPoints.DrawNow(Cam);
+        if ((GhostOn || _ghostAlpha > 0.001f) && Ghost != null) Ghost.DrawNow(Cam);
     }
 
     /// <summary>batchmode 下没有玩家循环，必须外部手动调一次</summary>

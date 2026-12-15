@@ -30,6 +30,14 @@ public static class PixelCheck
         // 逐层叠加，每层和上一层比：差多少，就是这一层到底画出来了没有
         demo.Energy.Enabled = false;
         demo.SetFieldVisible(false);
+        demo.EncodeFrame();
+        Debug.Log("PROBE initlogP=" + MoleculeRenderer.InitLog);
+        Debug.Log("PROBE draw prot=" + demo.Protein.DrawCallsThisFrame
+                  + " lig=" + demo.Ligand.DrawCallsThisFrame
+                  + " protAtoms=" + demo.ProteinMol.Atoms.Count
+                                    + " scaleP=" + demo.Protein.AtomScale + " scaleL=" + demo.Ligand.AtomScale
+                  + " camPos=" + demo.Cam.transform.position.ToString("F2")
+                  + " fov=" + demo.Cam.fieldOfView);
         var basePx = Shoot(demo, rt, "/tmp/look_0_base.png");
 
         demo.SetFieldVisible(true);
@@ -61,9 +69,36 @@ public static class PixelCheck
         Debug.Log(sb.ToString());
     }
 
+
+    // 台架诊断：CommandBuffer 到底能不能画东西？用一颗巨大的非实例化球做对照。
+    static void CbProbe(DockingDemo demo, RenderTexture rt)
+    {
+        var sh = Shader.Find("Unlit/Color");
+        var m = new Material(sh);
+        m.color = new Color(1f, 0f, 1f, 1f);
+        var mesh = Resources.GetBuiltinResource<Mesh>("Sphere.fbx");
+        var cb = new UnityEngine.Rendering.CommandBuffer { name = "CbProbe" };
+        var c = demo.Cam.transform.position + demo.Cam.transform.forward * 40f;
+        cb.DrawMesh(mesh, Matrix4x4.TRS(c, Quaternion.identity, Vector3.one * 12f), m, 0, 0);
+        demo.Cam.AddCommandBuffer(UnityEngine.Rendering.CameraEvent.BeforeForwardOpaque, cb);
+        demo.Cam.Render();
+        RenderTexture.active = rt;
+        var tex = new Texture2D(W, H, TextureFormat.RGB24, false);
+        tex.ReadPixels(new Rect(0, 0, W, H), 0, 0);
+        tex.Apply();
+        RenderTexture.active = null;
+        var px = tex.GetPixels32();
+        int magenta = 0;
+        for (int i = 0; i < px.Length; i++)
+            if (px[i].r > 150 && px[i].b > 150 && px[i].g < 100) magenta++;
+        Debug.Log("PROBE cb_magenta_px=" + magenta);
+        demo.Cam.RemoveCommandBuffer(UnityEngine.Rendering.CameraEvent.BeforeForwardOpaque, cb);
+        cb.Release();
+    }
+
     static Color32[] Shoot(DockingDemo demo, RenderTexture rt, string path)
     {
-        demo.EncodeFrame();
+        demo.DrawNow();
         demo.Cam.Render();
 
         RenderTexture.active = rt;

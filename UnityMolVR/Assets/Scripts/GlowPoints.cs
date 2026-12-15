@@ -95,6 +95,28 @@ public class GlowPoints : MonoBehaviour
              + " pass=" + (_mat != null ? _mat.passCount : -1);
     }
 
+    /// <summary>立即提交（不走 CommandBuffer），batchmode 截图用。</summary>
+    public void DrawNow(Camera cam)
+    {
+        EnsureInit();
+        if (_mat == null || _count == 0 || cam == null) return;
+        for (int start = 0; start < _count; start += CHUNK)
+        {
+            int n = Mathf.Min(CHUNK, _count - start);
+            for (int i = 0; i < n; i++)
+            {
+                int s = start + i;
+                _mats[i] = Matrix4x4.TRS(_pos[s], Quaternion.identity, Vector3.one * (_size[s] * SizeScale));
+                var c = _col[s];
+                _cols[i] = new Vector4(c.r * Fade, c.g * Fade, c.b * Fade, 1f);
+            }
+            _mpb.SetVectorArray("_Color", _cols);
+            Graphics.DrawMeshInstanced(_mesh, 0, _mat, _mats, n, _mpb,
+                UnityEngine.Rendering.ShadowCastingMode.Off, false, 0, cam,
+                UnityEngine.Rendering.LightProbeUsage.Off);
+        }
+    }
+
     public void AppendTo(CommandBuffer cb)
     {
         EnsureInit();
