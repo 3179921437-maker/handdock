@@ -202,7 +202,7 @@
 
 ### Windows 版实跑验证通过（2026-12-12，VMware Fusion / Win11 ARM）
 - 虚拟机：`~/Virtual Machines.localized/Windows 11 64-bit Arm.vmwarevm`（`guestOS=arm-windows11-64`、`memsize=4096`、`mks.enable3d=TRUE`、`vmx.encryptionType=partial` → **vmrun 启动需要 VMware 加密密码，用户不知道**；但机器已在跑，所以全程没走 vmrun）。
-- **传包路径**（虚拟机没有 VMware Tools 共享目录）：Mac 侧在 `Builds/` 里 `python3 -m http.server 8000 --bind 0.0.0.0`，guest 经 NAT 访问 `http://192.168.91.1:8000/`（vmnet8 网关 = 192.168.91.1）。guest 里一条命令搞定：`powershell -NoProfile -Command "iwr http://192.168.91.1:8000/HandDock-Windows.zip -OutFile $env:TEMP\hd.zip; Expand-Archive -Force $env:TEMP\hd.zip $env:TEMP\hd; Start-Process $env:TEMP\hd\HandDock.exe"`。
+- **传包路径**（虚拟机没有 VMware Tools 共享目录）：Mac 侧在 `Builds/` 里起本地 HTTP 服务（`python3 -m http.server 8000`），guest 经 NAT 访问 `http://192.168.91.1:8000/`（vmnet8 网关 = 192.168.91.1）。guest 里一条命令搞定：`powershell -NoProfile -Command "iwr http://192.168.91.1:8000/HandDock-Windows.zip -OutFile $env:TEMP\hd.zip; Expand-Archive -Force $env:TEMP\hd.zip $env:TEMP\hd; Start-Process $env:TEMP\hd\HandDock.exe"`。
 - **Mac → guest 键盘注入不生效**（GuiBridge `key` 发到 VMware 窗口，guest 收不到 Win 键），所以 guest 内操作只能让用户自己做，我负责截屏核对。`vmrun` 的 guest 操作同样要凭据，放弃。
 - 结果：x64 exe 在 ARM Win11 上经 Prism 模拟跑起来，窗口 1920×1050。选关界面 4 张卡片（1,500 / 2,900 / 2,400 / 22,812 原子）渲染正常、中文字体正常、洋红 0（主色 (10,10,10)）。进第 1 关后：有色像素 12.4%、洋红 0，面板读出 `BEST −23.29 kcal/mol`、`RMSD 0.00 Å`，对接节奏提示行正常。截图存 `Builds/win-verify/win-levelselect.jpg`、`win-level1.jpg`。
 - 边界：VMware 虚拟 GPU + 4 GB 内存，性能不代表真机；VR 模式没测（桌面版不做 VR）。
@@ -210,9 +210,8 @@
 ### 虚拟机自动化通道：**已打通**（2026-12-12 晚，结论与坑）
 
 - **vmrun 全废**：这台 VM `vmx.encryptionType=partial`，任何 vmrun 命令（含 `checkToolsState`）都报
-  `A password is required for this operation`。**但加密密码就在登录钥匙串里**：
-  `security find-generic-password -s "$HOME/Virtual Machines.localized/Windows 11 64-bit Arm.vmwarevm" -a redz -w`
-  （11 位，开头 `wei`）。拿到后 vmrun 仍不划算，改用 `vmcli`。
+  `A password is required for this operation`。加密密码由机器所有者保管，**不写进仓库**。
+  拿到后 vmrun 仍不划算，改用 `vmcli`（密码用 `-p` 从 stdin 喂，不给命令行）。
 - **真正好用的是 `vmcli`**（`/Applications/VMware Fusion.app/Contents/Public/vmcli`）：
   `vmcli -v -q VM "<vmx>" -p ... MKS captureScreenshot -o <png>` **能直接截 guest 内部画面**
   （1180×765 原生分辨率，不截 Mac 窗口）；`MKS query` 读分辨率/全屏；`Guest copyTo / copyFrom / run`
