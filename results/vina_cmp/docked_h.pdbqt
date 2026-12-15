@@ -1,0 +1,720 @@
+MODEL 1
+REMARK VINA RESULT:    -7.322      0.000      0.000
+REMARK INTER + INTRA:         -13.196
+REMARK INTER:                 -12.031
+REMARK INTRA:                  -1.165
+REMARK UNBOUND:                -1.165
+REMARK  Name = /work/results/vina_cmp/lig_raw.pdb
+REMARK  13 active torsions:
+REMARK  status: ('A' for Active; 'I' for Inactive)
+REMARK    1  A    between atoms: C2_2  and  C3_3
+REMARK    2  A    between atoms: C5_5  and  N1_6
+REMARK    3  A    between atoms: N1_6  and  C6_7
+REMARK    4  A    between atoms: C9_10  and  O1_11
+REMARK    5  A    between atoms: O1_11  and  C10_12
+REMARK    6  A    between atoms: C10_12  and  C11_13
+REMARK    7  A    between atoms: C11_13  and  O2_14
+REMARK    8  A    between atoms: O2_14  and  C12_15
+REMARK    9  A    between atoms: C13_16  and  O3_17
+REMARK   10  A    between atoms: O3_17  and  C14_18
+REMARK   11  A    between atoms: C14_18  and  C15_19
+REMARK   12  A    between atoms: C15_19  and  O4_20
+REMARK   13  A    between atoms: O4_20  and  C16_21
+REMARK                            x       y       z     vdW  Elec       q    Type
+REMARK                         _______ _______ _______ _____ _____    ______ ____
+ROOT
+ATOM      1  C6  AQ4 A 999      23.986   0.204  53.206  1.00  0.00    +0.000 A 
+ATOM      2  C7  AQ4 A 999      22.820   0.974  52.969  1.00  0.00    +0.000 A 
+ATOM      3  C8  AQ4 A 999      22.835   2.023  52.044  1.00  0.00    +0.000 A 
+ATOM      4  C9  AQ4 A 999      21.677   2.776  51.814  1.00  0.00    +0.000 A 
+ATOM      5  C13 AQ4 A 999      20.473   2.471  52.516  1.00  0.00    +0.000 A 
+ATOM      6  C17 AQ4 A 999      20.465   1.420  53.433  1.00  0.00    +0.000 A 
+ATOM      7  C18 AQ4 A 999      21.617   0.666  53.658  1.00  0.00    +0.000 A 
+ATOM      8  N2  AQ4 A 999      21.593  -0.418  54.608  1.00  0.00    +0.000 NA
+ATOM      9  C19 AQ4 A 999      22.764  -1.175  54.833  1.00  0.00    +0.000 A 
+ATOM     10  N3  AQ4 A 999      23.956  -0.860  54.136  1.00  0.00    +0.000 NA
+ENDROOT
+BRANCH   1  11
+ATOM     11  N1  AQ4 A 999      25.231   0.501  52.515  1.00  0.00    +0.000 N 
+ATOM     12  H   AQ4 A 999      25.138   0.495  51.535  1.00  0.00    +0.000 HD
+BRANCH  11  15
+ATOM     13  C3  AQ4 A 999      28.793  -0.002  53.590  1.00  0.00    +0.000 A 
+ATOM     14  C4  AQ4 A 999      27.483  -0.257  53.165  1.00  0.00    +0.000 A 
+ATOM     15  C5  AQ4 A 999      26.588   0.804  52.958  1.00  0.00    +0.000 A 
+ATOM     16  C20 AQ4 A 999      27.008   2.137  53.181  1.00  0.00    +0.000 A 
+ATOM     17  C21 AQ4 A 999      28.325   2.396  53.609  1.00  0.00    +0.000 A 
+ATOM     18  C22 AQ4 A 999      29.222   1.327  53.815  1.00  0.00    +0.000 A 
+BRANCH  13  20
+ATOM     19  C1  AQ4 A 999      30.414  -2.015  53.936  1.00  0.00    +0.000 C 
+ATOM     20  C2  AQ4 A 999      29.661  -1.090  53.787  1.00  0.00    +0.000 C 
+ENDBRANCH  13  20
+ENDBRANCH  11  15
+ENDBRANCH   1  11
+BRANCH   4  21
+ATOM     21  O1  AQ4 A 999      21.712   3.891  50.823  1.00  0.00    +0.000 OA
+BRANCH  21  22
+ATOM     22  C10 AQ4 A 999      21.874   5.171  51.488  1.00  0.00    +0.000 C 
+BRANCH  22  23
+ATOM     23  C11 AQ4 A 999      23.323   5.641  51.313  1.00  0.00    +0.000 C 
+BRANCH  23  24
+ATOM     24  O2  AQ4 A 999      23.881   5.061  50.111  1.00  0.00    +0.000 OA
+ATOM     25  C12 AQ4 A 999      25.203   4.286  50.305  1.00  0.00    +0.000 C 
+ENDBRANCH  23  24
+ENDBRANCH  22  23
+ENDBRANCH  21  22
+ENDBRANCH   4  21
+BRANCH   5  26
+ATOM     26  O3  AQ4 A 999      19.196   3.257  52.293  1.00  0.00    +0.000 OA
+BRANCH  26  27
+ATOM     27  C14 AQ4 A 999      18.258   2.537  51.432  1.00  0.00    +0.000 C 
+BRANCH  27  28
+ATOM     28  C15 AQ4 A 999      16.904   3.254  51.336  1.00  0.00    +0.000 C 
+BRANCH  28  29
+ATOM     29  O4  AQ4 A 999      16.747   4.148  52.453  1.00  0.00    +0.000 OA
+ATOM     30  C16 AQ4 A 999      15.316   4.198  53.009  1.00  0.00    +0.000 C 
+ENDBRANCH  28  29
+ENDBRANCH  27  28
+ENDBRANCH  26  27
+ENDBRANCH   5  26
+TORSDOF 11
+ENDMDL
+MODEL 2
+REMARK VINA RESULT:    -7.306      2.129      2.337
+REMARK INTER + INTRA:         -13.170
+REMARK INTER:                 -12.163
+REMARK INTRA:                  -1.007
+REMARK UNBOUND:                -1.165
+REMARK  Name = /work/results/vina_cmp/lig_raw.pdb
+REMARK  13 active torsions:
+REMARK  status: ('A' for Active; 'I' for Inactive)
+REMARK    1  A    between atoms: C2_2  and  C3_3
+REMARK    2  A    between atoms: C5_5  and  N1_6
+REMARK    3  A    between atoms: N1_6  and  C6_7
+REMARK    4  A    between atoms: C9_10  and  O1_11
+REMARK    5  A    between atoms: O1_11  and  C10_12
+REMARK    6  A    between atoms: C10_12  and  C11_13
+REMARK    7  A    between atoms: C11_13  and  O2_14
+REMARK    8  A    between atoms: O2_14  and  C12_15
+REMARK    9  A    between atoms: C13_16  and  O3_17
+REMARK   10  A    between atoms: O3_17  and  C14_18
+REMARK   11  A    between atoms: C14_18  and  C15_19
+REMARK   12  A    between atoms: C15_19  and  O4_20
+REMARK   13  A    between atoms: O4_20  and  C16_21
+REMARK                            x       y       z     vdW  Elec       q    Type
+REMARK                         _______ _______ _______ _____ _____    ______ ____
+ROOT
+ATOM      1  C6  AQ4 A 999      23.659  -0.327  53.442  1.00  0.00    +0.000 A 
+ATOM      2  C7  AQ4 A 999      22.322  -0.199  52.991  1.00  0.00    +0.000 A 
+ATOM      3  C8  AQ4 A 999      22.038   0.425  51.772  1.00  0.00    +0.000 A 
+ATOM      4  C9  AQ4 A 999      20.714   0.543  51.333  1.00  0.00    +0.000 A 
+ATOM      5  C13 AQ4 A 999      19.647   0.018  52.122  1.00  0.00    +0.000 A 
+ATOM      6  C17 AQ4 A 999      19.940  -0.607  53.335  1.00  0.00    +0.000 A 
+ATOM      7  C18 AQ4 A 999      21.260  -0.730  53.769  1.00  0.00    +0.000 A 
+ATOM      8  N2  AQ4 A 999      21.547  -1.381  55.024  1.00  0.00    +0.000 NA
+ATOM      9  C19 AQ4 A 999      22.885  -1.498  55.459  1.00  0.00    +0.000 A 
+ATOM     10  N3  AQ4 A 999      23.935  -0.969  54.670  1.00  0.00    +0.000 NA
+ENDROOT
+BRANCH   1  11
+ATOM     11  N1  AQ4 A 999      24.765   0.210  52.664  1.00  0.00    +0.000 N 
+ATOM     12  H   AQ4 A 999      24.552   0.309  51.707  1.00  0.00    +0.000 HD
+BRANCH  11  15
+ATOM     13  C3  AQ4 A 999      28.433   0.029  53.445  1.00  0.00    +0.000 A 
+ATOM     14  C4  AQ4 A 999      27.120  -0.343  53.130  1.00  0.00    +0.000 A 
+ATOM     15  C5  AQ4 A 999      26.123   0.635  52.992  1.00  0.00    +0.000 A 
+ATOM     16  C20 AQ4 A 999      26.442   2.002  53.171  1.00  0.00    +0.000 A 
+ATOM     17  C21 AQ4 A 999      27.762   2.378  53.488  1.00  0.00    +0.000 A 
+ATOM     18  C22 AQ4 A 999      28.763   1.392  53.625  1.00  0.00    +0.000 A 
+BRANCH  13  20
+ATOM     19  C1  AQ4 A 999      30.221  -1.854  53.681  1.00  0.00    +0.000 C 
+ATOM     20  C2  AQ4 A 999      29.405  -0.978  53.576  1.00  0.00    +0.000 C 
+ENDBRANCH  13  20
+ENDBRANCH  11  15
+ENDBRANCH   1  11
+BRANCH   4  21
+ATOM     21  O1  AQ4 A 999      20.429   1.211  50.029  1.00  0.00    +0.000 OA
+BRANCH  21  22
+ATOM     22  C10 AQ4 A 999      21.514   0.994  49.089  1.00  0.00    +0.000 C 
+BRANCH  22  23
+ATOM     23  C11 AQ4 A 999      21.869   2.329  48.424  1.00  0.00    +0.000 C 
+BRANCH  23  24
+ATOM     24  O2  AQ4 A 999      23.257   2.646  48.677  1.00  0.00    +0.000 OA
+ATOM     25  C12 AQ4 A 999      23.545   3.304  50.044  1.00  0.00    +0.000 C 
+ENDBRANCH  23  24
+ENDBRANCH  22  23
+ENDBRANCH  21  22
+ENDBRANCH   4  21
+BRANCH   5  26
+ATOM     26  O3  AQ4 A 999      18.201   0.120  51.682  1.00  0.00    +0.000 OA
+BRANCH  26  27
+ATOM     27  C14 AQ4 A 999      17.308  -0.621  52.574  1.00  0.00    +0.000 C 
+BRANCH  27  28
+ATOM     28  C15 AQ4 A 999      15.832  -0.422  52.200  1.00  0.00    +0.000 C 
+BRANCH  28  29
+ATOM     29  O4  AQ4 A 999      15.157   0.297  53.248  1.00  0.00    +0.000 OA
+ATOM     30  C16 AQ4 A 999      14.706   1.706  52.840  1.00  0.00    +0.000 C 
+ENDBRANCH  28  29
+ENDBRANCH  27  28
+ENDBRANCH  26  27
+ENDBRANCH   5  26
+TORSDOF 11
+ENDMDL
+MODEL 3
+REMARK VINA RESULT:    -7.293      2.374      3.460
+REMARK INTER + INTRA:         -13.148
+REMARK INTER:                 -12.130
+REMARK INTRA:                  -1.018
+REMARK UNBOUND:                -1.165
+REMARK  Name = /work/results/vina_cmp/lig_raw.pdb
+REMARK  13 active torsions:
+REMARK  status: ('A' for Active; 'I' for Inactive)
+REMARK    1  A    between atoms: C2_2  and  C3_3
+REMARK    2  A    between atoms: C5_5  and  N1_6
+REMARK    3  A    between atoms: N1_6  and  C6_7
+REMARK    4  A    between atoms: C9_10  and  O1_11
+REMARK    5  A    between atoms: O1_11  and  C10_12
+REMARK    6  A    between atoms: C10_12  and  C11_13
+REMARK    7  A    between atoms: C11_13  and  O2_14
+REMARK    8  A    between atoms: O2_14  and  C12_15
+REMARK    9  A    between atoms: C13_16  and  O3_17
+REMARK   10  A    between atoms: O3_17  and  C14_18
+REMARK   11  A    between atoms: C14_18  and  C15_19
+REMARK   12  A    between atoms: C15_19  and  O4_20
+REMARK   13  A    between atoms: O4_20  and  C16_21
+REMARK                            x       y       z     vdW  Elec       q    Type
+REMARK                         _______ _______ _______ _____ _____    ______ ____
+ROOT
+ATOM      1  C6  AQ4 A 999      23.536  -0.159  53.561  1.00  0.00    +0.000 A 
+ATOM      2  C7  AQ4 A 999      22.179  -0.049  53.170  1.00  0.00    +0.000 A 
+ATOM      3  C8  AQ4 A 999      21.818   0.711  52.053  1.00  0.00    +0.000 A 
+ATOM      4  C9  AQ4 A 999      20.474   0.811  51.672  1.00  0.00    +0.000 A 
+ATOM      5  C13 AQ4 A 999      19.466   0.129  52.417  1.00  0.00    +0.000 A 
+ATOM      6  C17 AQ4 A 999      19.835  -0.631  53.528  1.00  0.00    +0.000 A 
+ATOM      7  C18 AQ4 A 999      21.175  -0.735  53.903  1.00  0.00    +0.000 A 
+ATOM      8  N2  AQ4 A 999      21.541  -1.526  55.052  1.00  0.00    +0.000 NA
+ATOM      9  C19 AQ4 A 999      22.898  -1.624  55.428  1.00  0.00    +0.000 A 
+ATOM     10  N3  AQ4 A 999      23.890  -0.939  54.685  1.00  0.00    +0.000 NA
+ENDROOT
+BRANCH   1  11
+ATOM     11  N1  AQ4 A 999      24.583   0.536  52.828  1.00  0.00    +0.000 N 
+ATOM     12  H   AQ4 A 999      24.269   0.922  51.979  1.00  0.00    +0.000 HD
+BRANCH  11  15
+ATOM     13  C3  AQ4 A 999      28.246  -0.106  53.347  1.00  0.00    +0.000 A 
+ATOM     14  C4  AQ4 A 999      26.881  -0.308  53.110  1.00  0.00    +0.000 A 
+ATOM     15  C5  AQ4 A 999      26.000   0.784  53.077  1.00  0.00    +0.000 A 
+ATOM     16  C20 AQ4 A 999      26.491   2.095  53.284  1.00  0.00    +0.000 A 
+ATOM     17  C21 AQ4 A 999      27.864   2.302  53.522  1.00  0.00    +0.000 A 
+ATOM     18  C22 AQ4 A 999      28.747   1.201  53.554  1.00  0.00    +0.000 A 
+BRANCH  13  20
+ATOM     19  C1  AQ4 A 999      29.837  -2.171  53.416  1.00  0.00    +0.000 C 
+ATOM     20  C2  AQ4 A 999      29.098  -1.223  53.374  1.00  0.00    +0.000 C 
+ENDBRANCH  13  20
+ENDBRANCH  11  15
+ENDBRANCH   1  11
+BRANCH   4  21
+ATOM     21  O1  AQ4 A 999      20.108   1.625  50.477  1.00  0.00    +0.000 OA
+BRANCH  21  22
+ATOM     22  C10 AQ4 A 999      20.077   3.039  50.804  1.00  0.00    +0.000 C 
+BRANCH  22  23
+ATOM     23  C11 AQ4 A 999      18.638   3.550  50.658  1.00  0.00    +0.000 C 
+BRANCH  23  24
+ATOM     24  O2  AQ4 A 999      18.027   3.666  51.964  1.00  0.00    +0.000 OA
+ATOM     25  C12 AQ4 A 999      16.508   3.943  51.959  1.00  0.00    +0.000 C 
+ENDBRANCH  23  24
+ENDBRANCH  22  23
+ENDBRANCH  21  22
+ENDBRANCH   4  21
+BRANCH   5  26
+ATOM     26  O3  AQ4 A 999      18.001   0.205  52.037  1.00  0.00    +0.000 OA
+BRANCH  26  27
+ATOM     27  C14 AQ4 A 999      17.180  -0.690  52.854  1.00  0.00    +0.000 C 
+BRANCH  27  28
+ATOM     28  C15 AQ4 A 999      16.217  -1.523  51.997  1.00  0.00    +0.000 C 
+BRANCH  28  29
+ATOM     29  O4  AQ4 A 999      15.991  -2.800  52.621  1.00  0.00    +0.000 OA
+ATOM     30  C16 AQ4 A 999      17.179  -3.299  53.455  1.00  0.00    +0.000 C 
+ENDBRANCH  28  29
+ENDBRANCH  27  28
+ENDBRANCH  26  27
+ENDBRANCH   5  26
+TORSDOF 11
+ENDMDL
+MODEL 4
+REMARK VINA RESULT:    -7.254      3.879      6.822
+REMARK INTER + INTRA:         -13.084
+REMARK INTER:                 -12.279
+REMARK INTRA:                  -0.805
+REMARK UNBOUND:                -1.165
+REMARK  Name = /work/results/vina_cmp/lig_raw.pdb
+REMARK  13 active torsions:
+REMARK  status: ('A' for Active; 'I' for Inactive)
+REMARK    1  A    between atoms: C2_2  and  C3_3
+REMARK    2  A    between atoms: C5_5  and  N1_6
+REMARK    3  A    between atoms: N1_6  and  C6_7
+REMARK    4  A    between atoms: C9_10  and  O1_11
+REMARK    5  A    between atoms: O1_11  and  C10_12
+REMARK    6  A    between atoms: C10_12  and  C11_13
+REMARK    7  A    between atoms: C11_13  and  O2_14
+REMARK    8  A    between atoms: O2_14  and  C12_15
+REMARK    9  A    between atoms: C13_16  and  O3_17
+REMARK   10  A    between atoms: O3_17  and  C14_18
+REMARK   11  A    between atoms: C14_18  and  C15_19
+REMARK   12  A    between atoms: C15_19  and  O4_20
+REMARK   13  A    between atoms: O4_20  and  C16_21
+REMARK                            x       y       z     vdW  Elec       q    Type
+REMARK                         _______ _______ _______ _____ _____    ______ ____
+ROOT
+ATOM      1  C6  AQ4 A 999      25.155   3.405  49.977  1.00  0.00    +0.000 A 
+ATOM      2  C7  AQ4 A 999      24.911   2.530  51.063  1.00  0.00    +0.000 A 
+ATOM      3  C8  AQ4 A 999      25.850   2.390  52.090  1.00  0.00    +0.000 A 
+ATOM      4  C9  AQ4 A 999      25.599   1.525  53.162  1.00  0.00    +0.000 A 
+ATOM      5  C13 AQ4 A 999      24.378   0.788  53.217  1.00  0.00    +0.000 A 
+ATOM      6  C17 AQ4 A 999      23.444   0.937  52.191  1.00  0.00    +0.000 A 
+ATOM      7  C18 AQ4 A 999      23.693   1.804  51.127  1.00  0.00    +0.000 A 
+ATOM      8  N2  AQ4 A 999      22.718   1.948  50.074  1.00  0.00    +0.000 NA
+ATOM      9  C19 AQ4 A 999      22.977   2.824  48.998  1.00  0.00    +0.000 A 
+ATOM     10  N3  AQ4 A 999      24.194   3.547  48.950  1.00  0.00    +0.000 NA
+ENDROOT
+BRANCH   1  11
+ATOM     11  N1  AQ4 A 999      26.397   4.159  49.888  1.00  0.00    +0.000 N 
+ATOM     12  H   AQ4 A 999      27.089   3.836  50.509  1.00  0.00    +0.000 HD
+BRANCH  11  15
+ATOM     13  C3  AQ4 A 999      28.634   6.401  47.873  1.00  0.00    +0.000 A 
+ATOM     14  C4  AQ4 A 999      28.175   5.331  48.650  1.00  0.00    +0.000 A 
+ATOM     15  C5  AQ4 A 999      26.839   5.290  49.079  1.00  0.00    +0.000 A 
+ATOM     16  C20 AQ4 A 999      25.951   6.334  48.726  1.00  0.00    +0.000 A 
+ATOM     17  C21 AQ4 A 999      26.410   7.412  47.944  1.00  0.00    +0.000 A 
+ATOM     18  C22 AQ4 A 999      27.754   7.449  47.514  1.00  0.00    +0.000 A 
+BRANCH  13  20
+ATOM     19  C1  AQ4 A 999      31.134   6.417  47.134  1.00  0.00    +0.000 C 
+ATOM     20  C2  AQ4 A 999      29.978   6.409  47.462  1.00  0.00    +0.000 C 
+ENDBRANCH  13  20
+ENDBRANCH  11  15
+ENDBRANCH   1  11
+BRANCH   4  21
+ATOM     21  O1  AQ4 A 999      26.611   1.389  54.249  1.00  0.00    +0.000 OA
+BRANCH  21  22
+ATOM     22  C10 AQ4 A 999      27.716   0.547  53.826  1.00  0.00    +0.000 C 
+BRANCH  22  23
+ATOM     23  C11 AQ4 A 999      29.026   1.328  53.988  1.00  0.00    +0.000 C 
+BRANCH  23  24
+ATOM     24  O2  AQ4 A 999      30.132   0.527  53.511  1.00  0.00    +0.000 OA
+ATOM     25  C12 AQ4 A 999      29.940  -1.000  53.629  1.00  0.00    +0.000 C 
+ENDBRANCH  23  24
+ENDBRANCH  22  23
+ENDBRANCH  21  22
+ENDBRANCH   4  21
+BRANCH   5  26
+ATOM     26  O3  AQ4 A 999      24.063  -0.154  54.362  1.00  0.00    +0.000 OA
+BRANCH  26  27
+ATOM     27  C14 AQ4 A 999      23.145  -1.218  53.953  1.00  0.00    +0.000 C 
+BRANCH  27  28
+ATOM     28  C15 AQ4 A 999      22.150  -1.574  55.066  1.00  0.00    +0.000 C 
+BRANCH  28  29
+ATOM     29  O4  AQ4 A 999      20.849  -1.810  54.498  1.00  0.00    +0.000 OA
+ATOM     30  C16 AQ4 A 999      20.340  -0.659  53.619  1.00  0.00    +0.000 C 
+ENDBRANCH  28  29
+ENDBRANCH  27  28
+ENDBRANCH  26  27
+ENDBRANCH   5  26
+TORSDOF 11
+ENDMDL
+MODEL 5
+REMARK VINA RESULT:    -7.216      2.967      5.741
+REMARK INTER + INTRA:         -13.021
+REMARK INTER:                 -11.673
+REMARK INTRA:                  -1.348
+REMARK UNBOUND:                -1.165
+REMARK  Name = /work/results/vina_cmp/lig_raw.pdb
+REMARK  13 active torsions:
+REMARK  status: ('A' for Active; 'I' for Inactive)
+REMARK    1  A    between atoms: C2_2  and  C3_3
+REMARK    2  A    between atoms: C5_5  and  N1_6
+REMARK    3  A    between atoms: N1_6  and  C6_7
+REMARK    4  A    between atoms: C9_10  and  O1_11
+REMARK    5  A    between atoms: O1_11  and  C10_12
+REMARK    6  A    between atoms: C10_12  and  C11_13
+REMARK    7  A    between atoms: C11_13  and  O2_14
+REMARK    8  A    between atoms: O2_14  and  C12_15
+REMARK    9  A    between atoms: C13_16  and  O3_17
+REMARK   10  A    between atoms: O3_17  and  C14_18
+REMARK   11  A    between atoms: C14_18  and  C15_19
+REMARK   12  A    between atoms: C15_19  and  O4_20
+REMARK   13  A    between atoms: O4_20  and  C16_21
+REMARK                            x       y       z     vdW  Elec       q    Type
+REMARK                         _______ _______ _______ _____ _____    ______ ____
+ROOT
+ATOM      1  C6  AQ4 A 999      26.479   2.700  50.937  1.00  0.00    +0.000 A 
+ATOM      2  C7  AQ4 A 999      25.166   2.386  51.368  1.00  0.00    +0.000 A 
+ATOM      3  C8  AQ4 A 999      24.076   2.552  50.509  1.00  0.00    +0.000 A 
+ATOM      4  C9  AQ4 A 999      22.782   2.236  50.942  1.00  0.00    +0.000 A 
+ATOM      5  C13 AQ4 A 999      22.571   1.732  52.260  1.00  0.00    +0.000 A 
+ATOM      6  C17 AQ4 A 999      23.666   1.565  53.110  1.00  0.00    +0.000 A 
+ATOM      7  C18 AQ4 A 999      24.955   1.875  52.675  1.00  0.00    +0.000 A 
+ATOM      8  N2  AQ4 A 999      26.076   1.695  53.564  1.00  0.00    +0.000 NA
+ATOM      9  C19 AQ4 A 999      27.377   2.014  53.119  1.00  0.00    +0.000 A 
+ATOM     10  N3  AQ4 A 999      27.575   2.518  51.811  1.00  0.00    +0.000 NA
+ENDROOT
+BRANCH   1  11
+ATOM     11  N1  AQ4 A 999      26.722   3.227  49.603  1.00  0.00    +0.000 N 
+ATOM     12  H   AQ4 A 999      26.839   2.523  48.925  1.00  0.00    +0.000 HD
+BRANCH  11  15
+ATOM     13  C3  AQ4 A 999      28.226   6.316  48.090  1.00  0.00    +0.000 A 
+ATOM     14  C4  AQ4 A 999      28.087   5.030  48.625  1.00  0.00    +0.000 A 
+ATOM     15  C5  AQ4 A 999      26.829   4.574  49.050  1.00  0.00    +0.000 A 
+ATOM     16  C20 AQ4 A 999      25.697   5.415  48.938  1.00  0.00    +0.000 A 
+ATOM     17  C21 AQ4 A 999      25.834   6.710  48.400  1.00  0.00    +0.000 A 
+ATOM     18  C22 AQ4 A 999      27.100   7.165  47.973  1.00  0.00    +0.000 A 
+BRANCH  13  20
+ATOM     19  C1  AQ4 A 999      30.595   7.109  47.343  1.00  0.00    +0.000 C 
+ATOM     20  C2  AQ4 A 999      29.501   6.740  47.676  1.00  0.00    +0.000 C 
+ENDBRANCH  13  20
+ENDBRANCH  11  15
+ENDBRANCH   1  11
+BRANCH   4  21
+ATOM     21  O1  AQ4 A 999      21.631   2.418  50.011  1.00  0.00    +0.000 OA
+BRANCH  21  22
+ATOM     22  C10 AQ4 A 999      21.459   3.819  49.668  1.00  0.00    +0.000 C 
+BRANCH  22  23
+ATOM     23  C11 AQ4 A 999      20.671   4.511  50.787  1.00  0.00    +0.000 C 
+BRANCH  23  24
+ATOM     24  O2  AQ4 A 999      21.535   5.430  51.495  1.00  0.00    +0.000 OA
+ATOM     25  C12 AQ4 A 999      22.443   6.303  50.601  1.00  0.00    +0.000 C 
+ENDBRANCH  23  24
+ENDBRANCH  22  23
+ENDBRANCH  21  22
+ENDBRANCH   4  21
+BRANCH   5  26
+ATOM     26  O3  AQ4 A 999      21.190   1.372  52.768  1.00  0.00    +0.000 OA
+BRANCH  26  27
+ATOM     27  C14 AQ4 A 999      21.091  -0.046  53.115  1.00  0.00    +0.000 C 
+BRANCH  27  28
+ATOM     28  C15 AQ4 A 999      20.844  -0.252  54.616  1.00  0.00    +0.000 C 
+BRANCH  28  29
+ATOM     29  O4  AQ4 A 999      21.414  -1.505  55.036  1.00  0.00    +0.000 OA
+ATOM     30  C16 AQ4 A 999      22.927  -1.442  55.289  1.00  0.00    +0.000 C 
+ENDBRANCH  28  29
+ENDBRANCH  27  28
+ENDBRANCH  26  27
+ENDBRANCH   5  26
+TORSDOF 11
+ENDMDL
+MODEL 6
+REMARK VINA RESULT:    -7.159      3.258      8.629
+REMARK INTER + INTRA:         -12.928
+REMARK INTER:                 -11.707
+REMARK INTRA:                  -1.221
+REMARK UNBOUND:                -1.165
+REMARK  Name = /work/results/vina_cmp/lig_raw.pdb
+REMARK  13 active torsions:
+REMARK  status: ('A' for Active; 'I' for Inactive)
+REMARK    1  A    between atoms: C2_2  and  C3_3
+REMARK    2  A    between atoms: C5_5  and  N1_6
+REMARK    3  A    between atoms: N1_6  and  C6_7
+REMARK    4  A    between atoms: C9_10  and  O1_11
+REMARK    5  A    between atoms: O1_11  and  C10_12
+REMARK    6  A    between atoms: C10_12  and  C11_13
+REMARK    7  A    between atoms: C11_13  and  O2_14
+REMARK    8  A    between atoms: O2_14  and  C12_15
+REMARK    9  A    between atoms: C13_16  and  O3_17
+REMARK   10  A    between atoms: O3_17  and  C14_18
+REMARK   11  A    between atoms: C14_18  and  C15_19
+REMARK   12  A    between atoms: C15_19  and  O4_20
+REMARK   13  A    between atoms: O4_20  and  C16_21
+REMARK                            x       y       z     vdW  Elec       q    Type
+REMARK                         _______ _______ _______ _____ _____    ______ ____
+ROOT
+ATOM      1  C6  AQ4 A 999      24.012   3.020  50.992  1.00  0.00    +0.000 A 
+ATOM      2  C7  AQ4 A 999      24.746   2.038  51.701  1.00  0.00    +0.000 A 
+ATOM      3  C8  AQ4 A 999      24.099   1.159  52.575  1.00  0.00    +0.000 A 
+ATOM      4  C9  AQ4 A 999      24.832   0.188  53.269  1.00  0.00    +0.000 A 
+ATOM      5  C13 AQ4 A 999      26.243   0.086  53.082  1.00  0.00    +0.000 A 
+ATOM      6  C17 AQ4 A 999      26.880   0.965  52.205  1.00  0.00    +0.000 A 
+ATOM      7  C18 AQ4 A 999      26.148   1.927  51.509  1.00  0.00    +0.000 A 
+ATOM      8  N2  AQ4 A 999      26.821   2.827  50.604  1.00  0.00    +0.000 NA
+ATOM      9  C19 AQ4 A 999      26.074   3.801  49.906  1.00  0.00    +0.000 A 
+ATOM     10  N3  AQ4 A 999      24.676   3.898  50.104  1.00  0.00    +0.000 NA
+ENDROOT
+BRANCH   1  11
+ATOM     11  N1  AQ4 A 999      22.575   3.156  51.173  1.00  0.00    +0.000 N 
+ATOM     12  H   AQ4 A 999      22.325   3.423  52.088  1.00  0.00    +0.000 HD
+BRANCH  11  15
+ATOM     13  C3  AQ4 A 999      19.348   1.815  49.801  1.00  0.00    +0.000 A 
+ATOM     14  C4  AQ4 A 999      20.466   2.009  50.622  1.00  0.00    +0.000 A 
+ATOM     15  C5  AQ4 A 999      21.422   2.983  50.295  1.00  0.00    +0.000 A 
+ATOM     16  C20 AQ4 A 999      21.258   3.772  49.132  1.00  0.00    +0.000 A 
+ATOM     17  C21 AQ4 A 999      20.135   3.580  48.305  1.00  0.00    +0.000 A 
+ATOM     18  C22 AQ4 A 999      19.175   2.600  48.637  1.00  0.00    +0.000 A 
+BRANCH  13  20
+ATOM     19  C1  AQ4 A 999      17.616  -0.024  50.447  1.00  0.00    +0.000 C 
+ATOM     20  C2  AQ4 A 999      18.411   0.830  50.159  1.00  0.00    +0.000 C 
+ENDBRANCH  13  20
+ENDBRANCH  11  15
+ENDBRANCH   1  11
+BRANCH   4  21
+ATOM     21  O1  AQ4 A 999      24.125  -0.743  54.196  1.00  0.00    +0.000 OA
+BRANCH  21  22
+ATOM     22  C10 AQ4 A 999      22.752  -0.952  53.771  1.00  0.00    +0.000 C 
+BRANCH  22  23
+ATOM     23  C11 AQ4 A 999      21.817  -0.644  54.946  1.00  0.00    +0.000 C 
+BRANCH  23  24
+ATOM     24  O2  AQ4 A 999      20.715   0.175  54.490  1.00  0.00    +0.000 OA
+ATOM     25  C12 AQ4 A 999      19.802  -0.479  53.431  1.00  0.00    +0.000 C 
+ENDBRANCH  23  24
+ENDBRANCH  22  23
+ENDBRANCH  21  22
+ENDBRANCH   4  21
+BRANCH   5  26
+ATOM     26  O3  AQ4 A 999      27.074  -0.953  53.809  1.00  0.00    +0.000 OA
+BRANCH  26  27
+ATOM     27  C14 AQ4 A 999      28.342  -1.209  53.126  1.00  0.00    +0.000 C 
+BRANCH  27  28
+ATOM     28  C15 AQ4 A 999      29.546  -0.774  53.974  1.00  0.00    +0.000 C 
+BRANCH  28  29
+ATOM     29  O4  AQ4 A 999      29.956   0.552  53.593  1.00  0.00    +0.000 OA
+ATOM     30  C16 AQ4 A 999      29.451   1.650  54.539  1.00  0.00    +0.000 C 
+ENDBRANCH  28  29
+ENDBRANCH  27  28
+ENDBRANCH  26  27
+ENDBRANCH   5  26
+TORSDOF 11
+ENDMDL
+MODEL 7
+REMARK VINA RESULT:    -7.109      2.812      5.952
+REMARK INTER + INTRA:         -12.845
+REMARK INTER:                 -11.415
+REMARK INTRA:                  -1.430
+REMARK UNBOUND:                -1.165
+REMARK  Name = /work/results/vina_cmp/lig_raw.pdb
+REMARK  13 active torsions:
+REMARK  status: ('A' for Active; 'I' for Inactive)
+REMARK    1  A    between atoms: C2_2  and  C3_3
+REMARK    2  A    between atoms: C5_5  and  N1_6
+REMARK    3  A    between atoms: N1_6  and  C6_7
+REMARK    4  A    between atoms: C9_10  and  O1_11
+REMARK    5  A    between atoms: O1_11  and  C10_12
+REMARK    6  A    between atoms: C10_12  and  C11_13
+REMARK    7  A    between atoms: C11_13  and  O2_14
+REMARK    8  A    between atoms: O2_14  and  C12_15
+REMARK    9  A    between atoms: C13_16  and  O3_17
+REMARK   10  A    between atoms: O3_17  and  C14_18
+REMARK   11  A    between atoms: C14_18  and  C15_19
+REMARK   12  A    between atoms: C15_19  and  O4_20
+REMARK   13  A    between atoms: O4_20  and  C16_21
+REMARK                            x       y       z     vdW  Elec       q    Type
+REMARK                         _______ _______ _______ _____ _____    ______ ____
+ROOT
+ATOM      1  C6  AQ4 A 999      26.487   2.608  51.102  1.00  0.00    +0.000 A 
+ATOM      2  C7  AQ4 A 999      25.187   2.212  51.502  1.00  0.00    +0.000 A 
+ATOM      3  C8  AQ4 A 999      24.105   2.329  50.624  1.00  0.00    +0.000 A 
+ATOM      4  C9  AQ4 A 999      22.824   1.931  51.027  1.00  0.00    +0.000 A 
+ATOM      5  C13 AQ4 A 999      22.618   1.396  52.334  1.00  0.00    +0.000 A 
+ATOM      6  C17 AQ4 A 999      23.704   1.278  53.202  1.00  0.00    +0.000 A 
+ATOM      7  C18 AQ4 A 999      24.981   1.669  52.797  1.00  0.00    +0.000 A 
+ATOM      8  N2  AQ4 A 999      26.094   1.540  53.706  1.00  0.00    +0.000 NA
+ATOM      9  C19 AQ4 A 999      27.382   1.940  53.291  1.00  0.00    +0.000 A 
+ATOM     10  N3  AQ4 A 999      27.575   2.475  51.995  1.00  0.00    +0.000 NA
+ENDROOT
+BRANCH   1  11
+ATOM     11  N1  AQ4 A 999      26.724   3.169  49.781  1.00  0.00    +0.000 N 
+ATOM     12  H   AQ4 A 999      26.821   2.482  49.082  1.00  0.00    +0.000 HD
+BRANCH  11  15
+ATOM     13  C3  AQ4 A 999      25.869   6.733  48.971  1.00  0.00    +0.000 A 
+ATOM     14  C4  AQ4 A 999      25.783   5.422  49.453  1.00  0.00    +0.000 A 
+ATOM     15  C5  AQ4 A 999      26.849   4.529  49.265  1.00  0.00    +0.000 A 
+ATOM     16  C20 AQ4 A 999      28.016   4.953  48.587  1.00  0.00    +0.000 A 
+ATOM     17  C21 AQ4 A 999      28.105   6.272  48.101  1.00  0.00    +0.000 A 
+ATOM     18  C22 AQ4 A 999      27.031   7.167  48.291  1.00  0.00    +0.000 A 
+BRANCH  13  20
+ATOM     19  C1  AQ4 A 999      23.845   8.338  49.329  1.00  0.00    +0.000 C 
+ATOM     20  C2  AQ4 A 999      24.781   7.599  49.176  1.00  0.00    +0.000 C 
+ENDBRANCH  13  20
+ENDBRANCH  11  15
+ENDBRANCH   1  11
+BRANCH   4  21
+ATOM     21  O1  AQ4 A 999      21.682   2.062  50.077  1.00  0.00    +0.000 OA
+BRANCH  21  22
+ATOM     22  C10 AQ4 A 999      20.917   3.266  50.348  1.00  0.00    +0.000 C 
+BRANCH  22  23
+ATOM     23  C11 AQ4 A 999      21.364   4.366  49.377  1.00  0.00    +0.000 C 
+BRANCH  23  24
+ATOM     24  O2  AQ4 A 999      21.467   5.626  50.081  1.00  0.00    +0.000 OA
+ATOM     25  C12 AQ4 A 999      22.326   5.595  51.364  1.00  0.00    +0.000 C 
+ENDBRANCH  23  24
+ENDBRANCH  22  23
+ENDBRANCH  21  22
+ENDBRANCH   4  21
+BRANCH   5  26
+ATOM     26  O3  AQ4 A 999      21.250   0.949  52.808  1.00  0.00    +0.000 OA
+BRANCH  26  27
+ATOM     27  C14 AQ4 A 999      21.316   0.289  54.113  1.00  0.00    +0.000 C 
+BRANCH  27  28
+ATOM     28  C15 AQ4 A 999      20.893  -1.185  54.030  1.00  0.00    +0.000 C 
+BRANCH  28  29
+ATOM     29  O4  AQ4 A 999      21.500  -1.926  55.104  1.00  0.00    +0.000 OA
+ATOM     30  C16 AQ4 A 999      22.935  -1.487  55.424  1.00  0.00    +0.000 C 
+ENDBRANCH  28  29
+ENDBRANCH  27  28
+ENDBRANCH  26  27
+ENDBRANCH   5  26
+TORSDOF 11
+ENDMDL
+MODEL 8
+REMARK VINA RESULT:    -7.087      2.993      7.857
+REMARK INTER + INTRA:         -12.809
+REMARK INTER:                 -12.048
+REMARK INTRA:                  -0.762
+REMARK UNBOUND:                -1.165
+REMARK  Name = /work/results/vina_cmp/lig_raw.pdb
+REMARK  13 active torsions:
+REMARK  status: ('A' for Active; 'I' for Inactive)
+REMARK    1  A    between atoms: C2_2  and  C3_3
+REMARK    2  A    between atoms: C5_5  and  N1_6
+REMARK    3  A    between atoms: N1_6  and  C6_7
+REMARK    4  A    between atoms: C9_10  and  O1_11
+REMARK    5  A    between atoms: O1_11  and  C10_12
+REMARK    6  A    between atoms: C10_12  and  C11_13
+REMARK    7  A    between atoms: C11_13  and  O2_14
+REMARK    8  A    between atoms: O2_14  and  C12_15
+REMARK    9  A    between atoms: C13_16  and  O3_17
+REMARK   10  A    between atoms: O3_17  and  C14_18
+REMARK   11  A    between atoms: C14_18  and  C15_19
+REMARK   12  A    between atoms: C15_19  and  O4_20
+REMARK   13  A    between atoms: O4_20  and  C16_21
+REMARK                            x       y       z     vdW  Elec       q    Type
+REMARK                         _______ _______ _______ _____ _____    ______ ____
+ROOT
+ATOM      1  C6  AQ4 A 999      21.610  -0.261  54.047  1.00  0.00    +0.000 A 
+ATOM      2  C7  AQ4 A 999      22.798   0.126  53.380  1.00  0.00    +0.000 A 
+ATOM      3  C8  AQ4 A 999      22.755   1.042  52.324  1.00  0.00    +0.000 A 
+ATOM      4  C9  AQ4 A 999      23.935   1.422  51.672  1.00  0.00    +0.000 A 
+ATOM      5  C13 AQ4 A 999      25.189   0.884  52.090  1.00  0.00    +0.000 A 
+ATOM      6  C17 AQ4 A 999      25.223  -0.026  53.148  1.00  0.00    +0.000 A 
+ATOM      7  C18 AQ4 A 999      24.048  -0.399  53.800  1.00  0.00    +0.000 A 
+ATOM      8  N2  AQ4 A 999      24.099  -1.339  54.893  1.00  0.00    +0.000 NA
+ATOM      9  C19 AQ4 A 999      22.906  -1.715  55.546  1.00  0.00    +0.000 A 
+ATOM     10  N3  AQ4 A 999      21.666  -1.179  55.121  1.00  0.00    +0.000 NA
+ENDROOT
+BRANCH   1  11
+ATOM     11  N1  AQ4 A 999      20.316   0.261  53.635  1.00  0.00    +0.000 N 
+ATOM     12  H   AQ4 A 999      20.229   1.232  53.778  1.00  0.00    +0.000 HD
+BRANCH  11  15
+ATOM     13  C3  AQ4 A 999      17.531  -2.180  53.018  1.00  0.00    +0.000 A 
+ATOM     14  C4  AQ4 A 999      18.676  -1.575  53.552  1.00  0.00    +0.000 A 
+ATOM     15  C5  AQ4 A 999      19.119  -0.339  53.054  1.00  0.00    +0.000 A 
+ATOM     16  C20 AQ4 A 999      18.409   0.298  52.010  1.00  0.00    +0.000 A 
+ATOM     17  C21 AQ4 A 999      17.257  -0.308  51.471  1.00  0.00    +0.000 A 
+ATOM     18  C22 AQ4 A 999      16.814  -1.550  51.974  1.00  0.00    +0.000 A 
+BRANCH  13  20
+ATOM     19  C1  AQ4 A 999      16.785  -4.479  53.996  1.00  0.00    +0.000 C 
+ATOM     20  C2  AQ4 A 999      17.118  -3.417  53.541  1.00  0.00    +0.000 C 
+ENDBRANCH  13  20
+ENDBRANCH  11  15
+ENDBRANCH   1  11
+BRANCH   4  21
+ATOM     21  O1  AQ4 A 999      23.871   2.400  50.549  1.00  0.00    +0.000 OA
+BRANCH  21  22
+ATOM     22  C10 AQ4 A 999      23.832   3.762  51.050  1.00  0.00    +0.000 C 
+BRANCH  22  23
+ATOM     23  C11 AQ4 A 999      22.722   4.528  50.319  1.00  0.00    +0.000 C 
+BRANCH  23  24
+ATOM     24  O2  AQ4 A 999      23.009   5.945  50.345  1.00  0.00    +0.000 OA
+ATOM     25  C12 AQ4 A 999      21.819   6.853  50.727  1.00  0.00    +0.000 C 
+ENDBRANCH  23  24
+ENDBRANCH  22  23
+ENDBRANCH  21  22
+ENDBRANCH   4  21
+BRANCH   5  26
+ATOM     26  O3  AQ4 A 999      26.490   1.272  51.417  1.00  0.00    +0.000 OA
+BRANCH  26  27
+ATOM     27  C14 AQ4 A 999      27.105   2.438  52.052  1.00  0.00    +0.000 C 
+BRANCH  27  28
+ATOM     28  C15 AQ4 A 999      27.790   2.073  53.377  1.00  0.00    +0.000 C 
+BRANCH  28  29
+ATOM     29  O4  AQ4 A 999      29.182   1.793  53.143  1.00  0.00    +0.000 OA
+ATOM     30  C16 AQ4 A 999      29.638   0.431  53.683  1.00  0.00    +0.000 C 
+ENDBRANCH  28  29
+ENDBRANCH  27  28
+ENDBRANCH  26  27
+ENDBRANCH   5  26
+TORSDOF 11
+ENDMDL
+MODEL 9
+REMARK VINA RESULT:    -7.077      2.695      8.102
+REMARK INTER + INTRA:         -12.792
+REMARK INTER:                 -11.746
+REMARK INTRA:                  -1.046
+REMARK UNBOUND:                -1.165
+REMARK  Name = /work/results/vina_cmp/lig_raw.pdb
+REMARK  13 active torsions:
+REMARK  status: ('A' for Active; 'I' for Inactive)
+REMARK    1  A    between atoms: C2_2  and  C3_3
+REMARK    2  A    between atoms: C5_5  and  N1_6
+REMARK    3  A    between atoms: N1_6  and  C6_7
+REMARK    4  A    between atoms: C9_10  and  O1_11
+REMARK    5  A    between atoms: O1_11  and  C10_12
+REMARK    6  A    between atoms: C10_12  and  C11_13
+REMARK    7  A    between atoms: C11_13  and  O2_14
+REMARK    8  A    between atoms: O2_14  and  C12_15
+REMARK    9  A    between atoms: C13_16  and  O3_17
+REMARK   10  A    between atoms: O3_17  and  C14_18
+REMARK   11  A    between atoms: C14_18  and  C15_19
+REMARK   12  A    between atoms: C15_19  and  O4_20
+REMARK   13  A    between atoms: O4_20  and  C16_21
+REMARK                            x       y       z     vdW  Elec       q    Type
+REMARK                         _______ _______ _______ _____ _____    ______ ____
+ROOT
+ATOM      1  C6  AQ4 A 999      21.507  -0.187  53.756  1.00  0.00    +0.000 A 
+ATOM      2  C7  AQ4 A 999      22.750   0.234  53.224  1.00  0.00    +0.000 A 
+ATOM      3  C8  AQ4 A 999      22.799   1.154  52.172  1.00  0.00    +0.000 A 
+ATOM      4  C9  AQ4 A 999      24.033   1.568  51.654  1.00  0.00    +0.000 A 
+ATOM      5  C13 AQ4 A 999      25.248   1.059  52.205  1.00  0.00    +0.000 A 
+ATOM      6  C17 AQ4 A 999      25.189   0.145  53.258  1.00  0.00    +0.000 A 
+ATOM      7  C18 AQ4 A 999      23.960  -0.262  53.777  1.00  0.00    +0.000 A 
+ATOM      8  N2  AQ4 A 999      23.916  -1.206  54.866  1.00  0.00    +0.000 NA
+ATOM      9  C19 AQ4 A 999      22.669  -1.616  55.383  1.00  0.00    +0.000 A 
+ATOM     10  N3  AQ4 A 999      21.469  -1.110  54.826  1.00  0.00    +0.000 NA
+ENDROOT
+BRANCH   1  11
+ATOM     11  N1  AQ4 A 999      20.253   0.304  53.206  1.00  0.00    +0.000 N 
+ATOM     12  H   AQ4 A 999      20.243   1.281  53.081  1.00  0.00    +0.000 HD
+BRANCH  11  15
+ATOM     13  C3  AQ4 A 999      17.163  -0.470  51.218  1.00  0.00    +0.000 A 
+ATOM     14  C4  AQ4 A 999      18.362   0.120  51.637  1.00  0.00    +0.000 A 
+ATOM     15  C5  AQ4 A 999      19.005  -0.335  52.799  1.00  0.00    +0.000 A 
+ATOM     16  C20 AQ4 A 999      18.442  -1.394  53.550  1.00  0.00    +0.000 A 
+ATOM     17  C21 AQ4 A 999      17.237  -1.989  53.131  1.00  0.00    +0.000 A 
+ATOM     18  C22 AQ4 A 999      16.593  -1.529  51.962  1.00  0.00    +0.000 A 
+BRANCH  13  20
+ATOM     19  C1  AQ4 A 999      16.020   0.405  49.044  1.00  0.00    +0.000 C 
+ATOM     20  C2  AQ4 A 999      16.547   0.013  50.051  1.00  0.00    +0.000 C 
+ENDBRANCH  13  20
+ENDBRANCH  11  15
+ENDBRANCH   1  11
+BRANCH   4  21
+ATOM     21  O1  AQ4 A 999      24.067   2.551  50.533  1.00  0.00    +0.000 OA
+BRANCH  21  22
+ATOM     22  C10 AQ4 A 999      24.110   3.911  51.038  1.00  0.00    +0.000 C 
+BRANCH  22  23
+ATOM     23  C11 AQ4 A 999      22.783   4.605  50.709  1.00  0.00    +0.000 C 
+BRANCH  23  24
+ATOM     24  O2  AQ4 A 999      21.946   4.641  51.889  1.00  0.00    +0.000 OA
+ATOM     25  C12 AQ4 A 999      20.541   4.023  51.721  1.00  0.00    +0.000 C 
+ENDBRANCH  23  24
+ENDBRANCH  22  23
+ENDBRANCH  21  22
+ENDBRANCH   4  21
+BRANCH   5  26
+ATOM     26  O3  AQ4 A 999      26.604   1.484  51.679  1.00  0.00    +0.000 OA
+BRANCH  26  27
+ATOM     27  C14 AQ4 A 999      27.684   1.099  52.588  1.00  0.00    +0.000 C 
+BRANCH  27  28
+ATOM     28  C15 AQ4 A 999      28.185   2.289  53.420  1.00  0.00    +0.000 C 
+BRANCH  28  29
+ATOM     29  O4  AQ4 A 999      28.801   1.812  54.629  1.00  0.00    +0.000 OA
+ATOM     30  C16 AQ4 A 999      28.792   0.283  54.767  1.00  0.00    +0.000 C 
+ENDBRANCH  28  29
+ENDBRANCH  27  28
+ENDBRANCH  26  27
+ENDBRANCH   5  26
+TORSDOF 11
+ENDMDL

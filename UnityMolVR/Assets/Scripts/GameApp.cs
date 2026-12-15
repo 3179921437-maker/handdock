@@ -1,0 +1,608 @@
+using System.Collections.Generic;
+using UnityEngine;
+using UnityEngine.UI;
+using UnityEngine.XR;
+
+// ============================================================================
+//  程序入口：选关 → 进关 → 判分 → 下一关。
+//  整个应用只有一个场景，关卡切换靠销毁并重建 DockingDemo 实现
+//  （PDB 解析 ~100 ms，重建比做增量状态机干净得多）。
+// ============================================================================
+
+public class GameApp : MonoBehaviour
+{
+    public static GameApp I { get; private set; }
+
+    /// <summary>拿实例；静态字段在某些构建里可能为 null，兜底找一次。</summary>
+    public static GameApp Get()
+    {
+        if (I == null) I = FindObjectOfType<GameApp>();
+        return I;
+    }
+
+    [Header("进度")]
+    public bool PersistBests = true;
+
+    public int CurrentIndex { get; private set; } = -1;
+    public DockingDemo Demo { get; private set; }
+    public Canvas Ui { get; private set; }
+    /// <summary>头显启动时先撑一台相机，让选关界面在 XR 里也看得见（进第一关就交棒给关卡相机）</summary>
+    public Camera BootCam { get; private set; }
+
+    readonly Dictionary<string, float> _best = new Dictionary<string, float>();
+    Text _titleText, _subText, _cardText, _footText, _toastText, _tipText;
+    float _tipUntil;
+    GameObject _resultPanel;
+    CanvasGroup _resultGroup;
+    UiReveal _selectReveal;
+    Image _fadeImg;
+    float _fade, _fadeTarget;
+    float _resultPopT;
+    bool _resultPopActive;
+    Text _resultTitle, _resultNums, _resultDiag, _resultHint;
+    GameObject _demoRoot;
+    float _toastUntil;
+
+    void Awake() { Boot(); }
+
+
+    /// <summary>editmode 测试脚本没有 Awake，可以手动调一次</summary>
+    public void Boot()
+    {
+        Debug.Log("GAMEAPP Boot()");
+        // 场景里可能烤进了上一次生成的 UI（Arena 场景是 MakeScene 存的），直接重建，
+        // 免得改完版式却还在看旧布局。
+        if (_demoRoot != null) Kill(_demoRoot);
+        if (Ui != null) Kill(Ui.gameObject);
+        I = this;
+        if (RuntimeStats.I == null) gameObject.AddComponent<RuntimeStats>().Ensure();  // 头显里也能读的自检面板
+        Debug.Log("BOOT step=xrPresent?" + VrRig.XrPresent + " dev=" + (XRSettings.loadedDeviceName ?? "null"));
+        // 桌面也要一台相机：没有相机时整屏 Overlay 画布画不出来，播放器只剩一块灰窗口
+        if (BootCam == null)
+        {
+            var cgo = new GameObject("Boot Camera");
+            cgo.tag = "MainCamera";
+            BootCam = cgo.AddComponent<Camera>();
+            BootCam.clearFlags = CameraClearFlags.SolidColor;
+            BootCam.backgroundColor = new Color(0.031f, 0.039f, 0.063f);
+            if (VrRig.XrPresent && VrRig.Current == null) VrRig.Attach(BootCam);
+        }
+        // --simxr：没有头显也按 XR 方式摆 world-space 面板，用于布局自检
+        if (HasArg("--simxr")) VrRig.SimXr = true;   // 测试可先置 true 再 Boot
+        // 自截/自检脚本常从终端后台启动：不置真就会被系统暂停在第二帧
+        Application.runInBackground = true;
+
+        // 桌面端要能用鼠标点按钮：没有 EventSystem 的话 Button 永远收不到 click
+        if (UnityEngine.EventSystems.EventSystem.current == null)
+        {
+            var es = new GameObject("EventSystem");
+            es.AddComponent<UnityEngine.EventSystems.EventSystem>();
+            es.AddComponent<UnityEngine.EventSystems.StandaloneInputModule>();
+        }
+        Debug.Log("BOOT step=eventsystem");
+        LoadBests();
+        Debug.Log("BOOT step=buildui");
+        BuildUi();
+        Debug.Log("BOOT step=showselect");
+        ShowSelect();
+        Debug.Log("BOOT step=done");
+        if (HasArg("-autoshot")) { Debug.Log("AUTOSHOT boot start"); StartCoroutine(AutoShot()); }
+    }
+
+    // ---------------- 选关界面 ----------------
+
+    void BuildUi()
+    {
+        var go = new GameObject("AppUI");
+        go.transform.SetParent(transform, false);
+        Ui = go.AddComponent<Canvas>();
+        Ui.renderMode = RenderMode.ScreenSpaceOverlay;
+        go.AddComponent<GraphicRaycaster>();
+        var scaler = go.AddComponent<CanvasScaler>();
+        scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
+        scaler.referenceResolution = new Vector2(1280, 720);
+        scaler.matchWidthOrHeight = 0.5f;
+        VrRig.AttachCanvas(Ui, 1200f, 675f, 0.0013f);   // XR/模拟下转 world-space
+
+        Font font = UiFont.Get();
+        // 整屏底：只在选关时显示（进关后由 3D 场景当背景）
+        var bg = NewRect("Bg", go.transform, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero, Vector2.zero);
+        var img = bg.gameObject.AddComponent<Image>();
+        img.color = new Color(0.031f, 0.039f, 0.063f, 1f);
+        bg.name = "SelectBg";
+
+        // 四个文本块都做"横向拉伸"：左右各留 92，任意宽高比都不会跑出屏幕
+        _titleText = MakeStretch("Title", go.transform, 92, 92, 84, 64, 44,
+                                 new Color(0.94f, 0.97f, 1f), font);
+        _titleText.text = "HandDock";
+
+        _subText = MakeStretch("Sub", go.transform, 92, 92, 150, 30, 20,
+                               new Color(0.55f, 0.66f, 0.84f), font);
+        _subText.text = "VR 分子对接工作台    把药物分子放进靶点口袋，看它到底合不合适";
+
+        _cardText = MakeStretch("Cards", go.transform, 92, 92, 196, 452, 19,
+                                new Color(0.80f, 0.86f, 0.96f), font);
+        _cardText.lineSpacing = 1.4f;
+
+        _footText = MakeStretch("Foot", go.transform, 92, 92, 664, 26, 16,
+                                new Color(0.44f, 0.52f, 0.64f), font);
+        _footText.text = "按 1 – 4 选择关卡      ESC 回到这里";
+
+        // 右上角：不与左上分数面板、顶部标题、底部操作栏打架
+        _toastText = Make("Toast", go.transform, new Vector2(1, 1), new Vector2(-40, -28),
+                          new Vector2(520, 34), 19, new Color(0.55f, 0.95f, 0.70f), font);
+        _toastText.alignment = TextAnchor.MiddleRight;
+        _toastText.text = "";
+
+        // 进关后浮在画面中央上方一步操作提示，几秒后自己消失
+        _tipText = MakeStretch("Tip", go.transform, 160, 160, 84, 140, 24,
+                               new Color(0.98f, 0.93f, 0.62f), font);
+        _tipText.alignment = TextAnchor.MiddleCenter;
+        _tipText.lineSpacing = 1.3f;
+        _tipText.text = "";
+        _tipText.gameObject.SetActive(false);   // 只有 ShowTip 时才出现
+
+        // 选关界面入场：标题、副标题、关卡列表、脚注错峰滑入
+        _selectReveal = UiReveal.Attach(go);
+        _selectReveal.Add(_titleText.rectTransform, new Vector2(0f, -30f), 0.02f, 0.42f);
+        _selectReveal.Add(_subText.rectTransform, new Vector2(0f, -24f), 0.10f, 0.40f);
+        _selectReveal.Add(_cardText.rectTransform, new Vector2(0f, -22f), 0.16f, 0.46f);
+        _selectReveal.Add(_footText.rectTransform, new Vector2(0f, 18f), 0.30f, 0.40f);
+
+        // 整屏转场黑幕：进关/回选关时从深色淡出
+        var fgo = new GameObject("Fade");
+        var frt = fgo.AddComponent<RectTransform>();
+        frt.SetParent(go.transform, false);
+        frt.anchorMin = Vector2.zero; frt.anchorMax = Vector2.one;
+        frt.offsetMin = Vector2.zero; frt.offsetMax = Vector2.zero;
+        _fadeImg = fgo.AddComponent<Image>();
+        _fadeImg.color = new Color(0.024f, 0.03f, 0.05f, 0f);
+        _fadeImg.raycastTarget = false;
+        fgo.SetActive(false);
+
+        BuildResultPanel(go.transform);
+    }
+
+    static Text MakeStretch(string name, Transform parent, float left, float right,
+                            float top, float height, int fs, Color c, Font f)   // top: 距父顶多少（正数）
+    {
+        var go = new GameObject(name);
+        var rt = go.AddComponent<RectTransform>();
+        rt.SetParent(parent, false);
+        rt.anchorMin = new Vector2(0, 1);
+        rt.anchorMax = new Vector2(1, 1);
+        rt.pivot = new Vector2(0.5f, 1);          // 横向拉伸时用居中轴心，位置才不随父宽漂移
+        rt.anchoredPosition = new Vector2(0, -top);
+        rt.sizeDelta = new Vector2(-(left + right), height);
+        var t = go.AddComponent<Text>();
+        t.font = f; t.fontSize = fs; t.color = c;
+        t.alignment = TextAnchor.UpperLeft;
+        t.horizontalOverflow = HorizontalWrapMode.Wrap;
+        t.verticalOverflow = VerticalWrapMode.Overflow;
+        t.raycastTarget = false;
+        return t;
+    }
+
+    /// <summary>editmode 下 Destroy 延迟到帧末，测试永远看不到生效 —— 必须 DestroyImmediate</summary>
+    static void Kill(GameObject go)
+    {
+        if (go == null) return;
+#if UNITY_EDITOR
+        if (!Application.isPlaying) { UnityEngine.Object.DestroyImmediate(go); return; }
+#endif
+        UnityEngine.Object.Destroy(go);
+    }
+
+    public void ShowSelect()
+    {
+        if (_demoRoot != null) { Kill(_demoRoot); _demoRoot = null; Demo = null; }
+        CurrentIndex = -1;
+        if (BootCam != null) BootCam.enabled = true;   // 回选关时把开场相机恢复，否则回来是黑屏
+
+        var bg = Ui.transform.Find("SelectBg");
+        if (bg != null) bg.gameObject.SetActive(true);
+        foreach (var t in new[] { _titleText, _subText, _cardText, _footText })
+            if (t != null) t.gameObject.SetActive(true);
+
+        var sb = new System.Text.StringBuilder();
+        for (int i = 0; i < DockingLevels.All.Length; i++)
+        {
+            var lv = DockingLevels.All[i];
+            string best = BestText(lv.Id);
+            sb.AppendLine("  [ " + (i + 1) + " ]   " + lv.Title + "     " + lv.Difficulty
+                          + "      " + lv.AtomHint.ToString("N0") + " 原子" + best);
+            sb.AppendLine("          " + lv.Briefing);
+            sb.AppendLine();
+        }
+        _cardText.text = sb.ToString();
+        if (AnimEnv.On)
+        {
+            if (_selectReveal != null) _selectReveal.Play();
+            StartFade(1f);
+        }
+        else if (_selectReveal != null) _selectReveal.SnapDone();
+        Debug.Log("SELECT cards len=" + _cardText.text.Length + " pref=" + _cardText.preferredWidth + "x" + _cardText.preferredHeight
+                  + " rect=" + ((RectTransform)_cardText.transform).rect.width + "x" + ((RectTransform)_cardText.transform).rect.height
+                  + " active=" + _cardText.gameObject.activeInHierarchy + " color=" + _cardText.color + " font=" + (_cardText.font != null));
+        Toast("准备好就按数字进关");
+    }
+
+    // ---------------- 进关 / 换关 ----------------
+
+    public void StartLevel(int i)
+    {
+        var lv = DockingLevels.Get(i);
+        if (lv == null) return;
+
+        if (_demoRoot != null) { Kill(_demoRoot); _demoRoot = null; }
+        if (_resultPanel != null) _resultPanel.SetActive(false);
+        CurrentIndex = i;
+
+        var bg = Ui.transform.Find("SelectBg");
+        if (bg != null) bg.gameObject.SetActive(false);
+        foreach (var t in new[] { _titleText, _subText, _cardText, _footText })
+            if (t != null) t.gameObject.SetActive(false);
+
+        Debug.Log("STARTLEVEL begin " + lv.Id);
+        _demoRoot = new GameObject("Level_" + lv.Id);
+        Demo = _demoRoot.AddComponent<DockingDemo>();
+        Demo.App = this;
+        Demo.ProteinFile = lv.Pdb;
+        Demo.LigandResName = lv.Ligand;
+        Demo.LigandResSeq = lv.LigandSeq;
+        Demo.LigandChain = lv.LigandChain;
+        Demo.Tutorial = (i == 0);      // 第 1 关走三步引导
+        Demo.Judged += OnJudged;
+        Debug.Log("STARTLEVEL build " + lv.Pdb);
+        Demo.Build(Application.streamingAssetsPath);
+        Debug.Log("STARTLEVEL built");
+        Debug.Log("STARTLEVEL applylevel");
+        Demo.ApplyLevel(lv);
+        Debug.Log("STARTLEVEL applied");
+
+        // 头显里：选关画布一开始是屏幕空间的（那时还没有 rig 相机），进关后改挂到世界空间
+        if (BootCam != null)
+        {
+            if (VrRig.XrPresent) VrRig.Attach(Demo.Cam);
+            BootCam.enabled = false;   // 只关相机：它的子物体上挂着 GameApp，删了按键监听就没了
+        }
+        if (VrRig.WorldUiEnabled) RerigCanvas();
+
+        Toast(lv.Briefing);
+        ShowTip(VrRig.XrPresent
+            ? "右手扳机按住并拖动 = 抓住配体\n左手摇杆或转身 = 换视角\n把配体放进口袋、摆到晶体构象附近"
+            : "左键拖动 = 移动配体\n右键拖动 = 转动视角\nShift+左键 = 转配体，滚轮推近，ENTER 判分", 7f);
+        if (AnimEnv.On) StartFade(1f);
+    }
+
+    public void ShowTip(string text, float seconds)
+    {
+        if (_tipText == null) return;
+        _tipText.text = text;
+        _tipText.gameObject.SetActive(true);
+        _tipUntil = Time.time + seconds;
+    }
+
+    public void NextLevel()
+    {
+        if (CurrentIndex < 0) { ShowSelect(); return; }
+        if (CurrentIndex + 1 < DockingLevels.All.Length) StartLevel(CurrentIndex + 1);
+        else { Toast("四关都走完了 —— 这就是全部内容"); ShowSelect(); }
+    }
+
+    void OnJudged(DockingDemo demo)
+    {
+        ShowResult(demo);
+        var lv = demo.Level;
+        if (lv == null) return;
+        float rmsd = demo.Controller.Rmsd;
+
+        if (!_best.ContainsKey(lv.Id) || rmsd < _best[lv.Id])
+        {
+            _best[lv.Id] = rmsd;
+            SaveBests();
+            Toast("新纪录：RMSD " + rmsd.ToString("F2") + " Å" + (rmsd <= lv.Par ? "   达标 ✓" : ""));
+        }
+        else Toast("当前 RMSD " + rmsd.ToString("F2") + " Å    最好 " + _best[lv.Id].ToString("F2") + " Å");
+    }
+
+    // ---------------- 输入 ----------------
+
+    void Update()
+    {
+        StepAnimation(Time.deltaTime);
+        // 结果面板打开时只认两个键，避免误触关卡热键
+        if (_resultPanel != null && _resultPanel.activeSelf && Demo != null)
+        {
+            if (Input.GetKeyDown(KeyCode.R)) { StartLevel(CurrentIndex); return; }
+            if (Input.GetKeyDown(KeyCode.N)) { NextLevel(); return; }
+        }
+        if (Input.GetKeyDown(KeyCode.Alpha1) || Input.GetKeyDown(KeyCode.Keypad1)) StartLevel(0);
+        if (Input.GetKeyDown(KeyCode.Alpha2) || Input.GetKeyDown(KeyCode.Keypad2)) StartLevel(1);
+        if (Input.GetKeyDown(KeyCode.Alpha3) || Input.GetKeyDown(KeyCode.Keypad3)) StartLevel(2);
+        if (Input.GetKeyDown(KeyCode.Alpha4) || Input.GetKeyDown(KeyCode.Keypad4)) StartLevel(3);
+        if (Input.GetKeyDown(KeyCode.Escape) || Input.GetKeyDown(KeyCode.Backspace)) { ShowSelect(); }
+        if (Input.GetKeyDown(KeyCode.N)) NextLevel();
+        // Q 不再绑定"退出"：单手误触直接关掉应用太冒险，退出只走 Cmd+Q
+        if (Input.GetKeyDown(KeyCode.P)) SaveShot();
+        if (Input.GetKeyDown(KeyCode.C)) VrRig.Recenter();
+
+        if (_toastText != null && _toastText.text.Length > 0 && Time.time > _toastUntil)
+            _toastText.text = "";
+        if (_tipText != null && _tipText.gameObject.activeSelf && Time.time > _tipUntil)
+            _tipText.gameObject.SetActive(false);
+    }
+
+    void Quit()
+    {
+#if UNITY_EDITOR
+        UnityEditor.EditorApplication.isPlaying = false;
+#else
+        Debug.Log("AUTOSHOT done quit");
+        Application.Quit();
+#endif
+    }
+
+    public void SaveShot()
+    {
+        var dir = System.IO.Path.Combine(Application.persistentDataPath, "shots");
+        System.IO.Directory.CreateDirectory(dir);
+        string name = CurrentIndex >= 0 ? DockingLevels.Get(CurrentIndex).Id : "select";
+        string path = System.IO.Path.Combine(dir, "HandDock_" + name + "_"
+                       + System.DateTime.Now.ToString("HHmmss") + ".png");
+        ScreenCapture.CaptureScreenshot(path);
+        Toast("截图已存到 " + path);
+    }
+
+    // ---------------- 转场 / 面板动画 ----------------
+
+    void StartFade(float from)
+    {
+        _fade = Mathf.Clamp01(from);
+        _fadeTarget = 0f;
+        if (_fadeImg != null)
+        {
+            _fadeImg.gameObject.SetActive(_fade > 0.001f);
+            ApplyFade();
+        }
+    }
+
+    void ApplyFade()
+    {
+        if (_fadeImg == null) return;
+        var c = _fadeImg.color;
+        c.a = _fade;
+        _fadeImg.color = c;
+    }
+
+    public void StepAnimation(float dt)
+    {
+        if (dt <= 0f) return;
+        if (_selectReveal != null) _selectReveal.Step(dt);
+        if (_fade != _fadeTarget)
+        {
+            _fade = Mathf.MoveTowards(_fade, _fadeTarget, dt / 0.35f);
+            ApplyFade();
+        }
+        if (_fade <= 0.001f && _fadeImg != null && _fadeImg.gameObject.activeSelf)
+            _fadeImg.gameObject.SetActive(false);
+
+        if (_resultPopActive && _resultGroup != null && _resultPanel != null)
+        {
+            _resultPopT += dt;
+            float t = Mathf.Clamp01(_resultPopT / 0.30f);
+            _resultGroup.alpha = Mathf.Clamp01(t * 2.2f);
+            _resultPanel.transform.localScale = Vector3.one * Mathf.Lerp(0.92f, 1f, AnimEase.OutBack(t));
+            if (t >= 1f)
+            {
+                _resultPopActive = false;
+                _resultGroup.alpha = 1f;
+                _resultPanel.transform.localScale = Vector3.one;
+            }
+        }
+    }
+
+    // ---------------- 小工具 ----------------
+
+    void Toast(string s)
+    {
+        if (_toastText == null) return;
+        _toastText.text = s;
+        _toastUntil = Time.time + 3.2f;
+    }
+
+    string BestText(string id)
+    {
+        float v;
+        return _best.TryGetValue(id, out v) ? "   最好 RMSD " + v.ToString("F2") + " Å" : "   未挑战";
+    }
+
+    void LoadBests()
+    {
+        foreach (var lv in DockingLevels.All)
+        {
+            string k = "handdock.best." + lv.Id;
+            if (PlayerPrefs.HasKey(k)) _best[lv.Id] = PlayerPrefs.GetFloat(k);
+        }
+    }
+
+    void SaveBests()
+    {
+        if (!PersistBests) return;
+        foreach (var kv in _best) PlayerPrefs.SetFloat("handdock.best." + kv.Key, kv.Value);
+        PlayerPrefs.Save();
+    }
+
+    static RectTransform NewRect(string name, Transform parent, Vector2 aMin, Vector2 aMax,
+                                 Vector2 pos, Vector2 size, Vector2 pivot)
+    {
+        var go = new GameObject(name);
+        var rt = go.AddComponent<RectTransform>();
+        rt.SetParent(parent, false);
+        rt.anchorMin = aMin; rt.anchorMax = aMax; rt.pivot = pivot;
+        rt.anchoredPosition = pos; rt.sizeDelta = size;
+        return rt;
+    }
+
+    /// <summary>anchor 决定贴着哪个角：左上 (0,1) / 右上 (1,1)</summary>
+    static Text Make(string name, Transform parent, Vector2 anchor, Vector2 pos, Vector2 size,
+                     int fs, Color c, Font f)
+    {
+        var pivot = anchor;              // 贴角 = 轴心在同一角，pos 才是"离那个角多远"
+        var go = new GameObject(name);
+        var rt = go.AddComponent<RectTransform>();
+        rt.SetParent(parent, false);
+        rt.anchorMin = anchor; rt.anchorMax = anchor; rt.pivot = pivot;
+        rt.anchoredPosition = pos; rt.sizeDelta = size;
+        var t = go.AddComponent<Text>();
+        t.font = f; t.fontSize = fs; t.color = c;
+        t.alignment = TextAnchor.UpperLeft;
+        t.horizontalOverflow = HorizontalWrapMode.Wrap;
+        t.verticalOverflow = VerticalWrapMode.Overflow;
+        t.raycastTarget = false;
+        return t;
+    }
+
+    // ---------------- 自截（验证 player 运行时） ----------------
+    static bool HasArg(string a)
+    {
+        foreach (var x in System.Environment.GetCommandLineArgs()) if (x == a) return true;
+        return false;
+    }
+
+    System.Collections.IEnumerator AutoShot()
+    {
+        Debug.Log("AUTOSHOT step1");
+        yield return new WaitForSeconds(2.0f);
+        ScreenCapture.CaptureScreenshot("/tmp/player_select.png");
+        yield return new WaitForSeconds(1.0f);
+        Debug.Log("AUTOSHOT step2 level0");
+        StartLevel(0);
+        yield return new WaitForSeconds(3.0f);
+        ScreenCapture.CaptureScreenshot("/tmp/player_level1.png");
+        yield return new WaitForSeconds(1.5f);
+        Debug.Log("AUTOSHOT done quit");
+        Application.Quit();
+    }
+
+    // ---------------- 判分结果面板 ----------------
+
+    void BuildResultPanel(Transform parent)
+    {
+        var go = new GameObject("ResultPanel");
+        go.transform.SetParent(parent, false);
+        var rt = go.AddComponent<RectTransform>();
+        rt.anchorMin = new Vector2(0.5f, 0.5f); rt.anchorMax = new Vector2(0.5f, 0.5f);
+        rt.pivot = new Vector2(0.5f, 0.5f);
+        rt.sizeDelta = new Vector2(760, 400);
+        rt.anchoredPosition = Vector2.zero;
+        var bg = go.AddComponent<Image>();
+        bg.color = new Color(0.03f, 0.045f, 0.07f, 0.94f);
+        _resultGroup = go.AddComponent<CanvasGroup>();
+
+        Font font = UiFont.Get();
+        _resultTitle = MakeStretch("RTitle", go.transform, 40, 40, 34, 64, 34, new Color(0.95f, 0.97f, 1f), font);
+        _resultTitle.alignment = TextAnchor.MiddleLeft;
+        _resultNums = MakeStretch("RNums", go.transform, 40, 40, 112, 44, 24, new Color(0.72f, 0.83f, 0.95f), font);
+        _resultNums.alignment = TextAnchor.MiddleLeft;
+        _resultDiag = MakeStretch("RDiag", go.transform, 40, 40, 168, 128, 20, new Color(0.95f, 0.85f, 0.6f), font);
+        _resultDiag.alignment = TextAnchor.UpperLeft;
+        _resultDiag.lineSpacing = 1.25f;
+        _resultHint = MakeStretch("RHint", go.transform, 40, 40, 306, 30, 17, new Color(0.5f, 0.62f, 0.78f), font);
+        _resultHint.alignment = TextAnchor.MiddleLeft;
+        _resultHint.text = "键盘 R / N 也可以";
+
+        MakeButton("BtnRetry", go.transform, "再来一次", new Vector2(-160, -148), new Vector2(280, 58), font,
+                   new Color(0.20f, 0.34f, 0.55f), () => StartLevel(CurrentIndex));
+        MakeButton("BtnNext", go.transform, "下一关", new Vector2(160, -148), new Vector2(280, 58), font,
+                   new Color(0.16f, 0.48f, 0.36f), () => NextLevel());
+        go.SetActive(false);
+        _resultPanel = go;
+    }
+
+    void RerigCanvas() { VrRig.AttachCanvas(Ui, 1200f, 675f, 0.0013f); }
+
+    public void ShowResult(DockingDemo demo)
+    {
+        if (_resultPanel == null) return;
+        var lv = demo.Level;
+        var c = demo.Controller;
+        float rmsd = c.Rmsd, score = c.CurrentScore;
+        bool pass = lv != null && rmsd <= lv.Par;
+
+        _resultTitle.text = pass ? "达标 ✓" : "差一点";
+        _resultTitle.color = pass ? new Color(0.5f, 0.95f, 0.62f) : new Color(1f, 0.78f, 0.45f);
+        _resultNums.text = $"RMSD {rmsd:F2} Å    优秀线 {(lv != null ? lv.Par : 2f):F2} Å    分数 {score:F2}";
+
+        var off = c.TranslationOffset;
+        float ang = Quaternion.Angle(c.LigandRotation, Quaternion.identity);
+        string axis = AxesOf(c.LigandRotation);
+        _resultDiag.text = pass
+            ? "位置偏差只剩 " + off.magnitude.ToString("F2") + " Å，朝向偏差 " + ang.ToString("F0") + "°。\n这个位姿可以直接作为精修初值。"
+            : "位置偏差 " + off.magnitude.ToString("F2") + " Å（" + DirText(off) + "）\n朝向偏差 " + ang.ToString("F0") + "°" + axis + "\n先把它推回口袋中心，再转正——分数低不等于摆对，先看接触。";
+        if (AnimEnv.On && _resultGroup != null)
+        {
+            _resultPopT = 0f;
+            _resultPopActive = true;
+            _resultGroup.alpha = 0f;
+            _resultPanel.transform.localScale = Vector3.one * 0.92f;
+        }
+        else if (_resultGroup != null)
+        {
+            _resultPopActive = false;
+            _resultGroup.alpha = 1f;
+            _resultPanel.transform.localScale = Vector3.one;
+        }
+        _resultPanel.SetActive(true);
+    }
+
+    /// <summary>结果面板上的按钮：一块底色 + 居中文案，点中居中触发。锚点固定居中。</summary>
+    Button MakeButton(string name, Transform parent, string label, Vector2 pos, Vector2 size, Font font, Color tint, UnityEngine.Events.UnityAction onClick)
+    {
+        var go = new GameObject(name);
+        var rt = go.AddComponent<RectTransform>();
+        rt.SetParent(parent, false);
+        rt.anchorMin = rt.anchorMax = new Vector2(0.5f, 0.5f);
+        rt.pivot = new Vector2(0.5f, 0.5f);
+        rt.anchoredPosition = pos;
+        rt.sizeDelta = size;
+
+        var img = go.AddComponent<Image>();
+        img.color = tint;
+        var btn = go.AddComponent<Button>();
+        btn.targetGraphic = img;
+        var cb = btn.colors;
+        cb.normalColor = tint;
+        cb.highlightedColor = new Color(tint.r + 0.18f, tint.g + 0.24f, tint.b + 0.26f, 1f);
+        cb.pressedColor = new Color(tint.r * 0.7f, tint.g * 0.7f, tint.b * 0.7f, 1f);
+        btn.colors = cb;
+        btn.onClick.AddListener(onClick);
+
+        var text = Make("Label", go.transform, new Vector2(0.5f, 0.5f), Vector2.zero, size, 26,
+                        new Color(0.97f, 0.99f, 1f), font);
+        text.text = label;
+        text.alignment = TextAnchor.MiddleCenter;
+        return btn;
+    }
+
+    static string DirText(Vector3 d)
+    {
+        if (d.magnitude < 0.05f) return "基本重合";
+        string s = "";
+        s += d.x >= 0 ? "X+" : "X−"; s += Mathf.Abs(d.x).ToString("F1");
+        s += d.y >= 0 ? " / Y+" : " / Y−"; s += Mathf.Abs(d.y).ToString("F1");
+        s += d.z >= 0 ? " / Z+" : " / Z−"; s += Mathf.Abs(d.z).ToString("F1");
+        return s;
+    }
+
+    static string AxesOf(Quaternion q)
+    {
+        var e = q.eulerAngles;
+        float x = Mathf.DeltaAngle(0, e.x), y = Mathf.DeltaAngle(0, e.y), z = Mathf.DeltaAngle(0, e.z);
+        float ax = Mathf.Abs(x), ay = Mathf.Abs(y), az = Mathf.Abs(z);
+        if (ax >= ay && ax >= az) return "（主要绕 X 轴）";
+        if (ay >= ax && ay >= az) return "（主要绕竖轴）";
+        return "（主要绕 Z 轴）";
+    }
+
+}

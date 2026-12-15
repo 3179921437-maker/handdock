@@ -1,0 +1,21 @@
+{
+  "pdb": "/work/UnityMolVR/Assets/StreamingAssets/1M17.pdb",
+  "ligand_resname": "AQ4",
+  "ligand_atoms": 29,
+  "center": [
+    22.014,
+    0.253,
+    52.794
+  ],
+  "vina_score_only_crystal": {
+    "total": -5.217,
+    "final_intermolecular_energy": -8.572,
+    "final_total_internal_energy": 0.465,
+    "torsional_free_energy": 3.355
+  },
+  "vina_docked_best": -7.347,
+  "rmsd_to_crystal_A": 7.948,
+  "box_half_size": 10.0,
+  "exhaustiveness": 8,
+  "seed": 42
+}

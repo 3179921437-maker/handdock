@@ -1,0 +1,50 @@
+# ===== Unity 生成物（绝对不进仓库）=====
+UnityMolVR/Library/
+UnityMolVR/Temp/
+UnityMolVR/Obj/
+UnityMolVR/Build/
+UnityMolVR/Builds/
+UnityMolVR/Logs/
+UnityMolVR/UserSettings/
+UnityMolVR/MemoryCaptures/
+UnityMolVR/Recordings/
+
+# Unity 自动生成的工程文件
+UnityMolVR/*.csproj
+UnityMolVR/*.sln
+UnityMolVR/*.unityproj
+UnityMolVR/*.userprefs
+UnityMolVR/*.pidb
+UnityMolVR/*.booproj
+UnityMolVR/*.svd
+UnityMolVR/*.pdb
+UnityMolVR/*.mdb
+UnityMolVR/*.opendb
+UnityMolVR/*.VC.db
+UnityMolVR/sysinfo.txt
+
+# ===== 大体积二进制产物（用 Release 分发，不进仓库）=====
+*.zip
+*.apk
+*.aab
+*.app/
+UnityMolVR/Builds/
+
+# ===== Python =====
+__pycache__/
+*.py[cod]
+pipeline/_env/
+pipeline/.micromamba/
+.python-version
+
+# ===== 系统 / 编辑器 =====
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.swp
+
+# ===== 本地临时 =====
+*.log
+/tmp_*
+scratch/
