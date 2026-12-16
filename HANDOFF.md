@@ -1,6 +1,6 @@
 # 元宇宙课程大作业 —— VR 分子对接人机协同工具
 
-更新：2026-12-16 13:23 · DSH
+更新：2026-12-16 14:11 · DSH
 
 ## 目标
 开题已顺延到 **2027-01-05～07**（原 2026-12-10 取消），交付 **14 页 PPT**（按老师模板四段式：为什么做 / 做什么 /
@@ -12,10 +12,16 @@
 - [x] 48 原子规模到 22812 原子的 Instancing 渲染实测（25 draw call，1.23 ms）
 - [x] Unity 可玩原型：蛋白+配体+口袋聚焦+剖面+HUD 实时分数+RMSD+机器精修
 - [x] **交互闭环实验全部跑完**（A~F 六组，见 `results/unity-loop-experiments.md`）
-- [ ] 开题 PPT 正式排版（内容已备齐，未做 pptx）
+- [x] 开题 PPT 15 页（2026-12-16 修完最后两处：第 3 页卡片 7/20 与 6/6、第 6 页截图与柱状图）
 - [ ] 四人分工方案定稿
 - [x] 汇报讲稿（`build/开题汇报讲稿.md`）
 - [ ] 演示视频录制脚本
+- [x] **换关后只剩 UI 的黑屏 bug 已修**（2026-12-16）：`DockingDemo.Build` 造的相机/灯/分子/画布都是
+      场景根物体，不在 `_demoRoot` 下，只 `Kill(_demoRoot)` 清不掉 → 累积多台相机、`Camera.main`
+      一直指向第 1 关那台。修法：`ShowSelect()`/`StartLevel()` 前先 `Demo.Teardown()` 再销毁根物体。
+      回归 `LevelSwitchTest` PASS（切 2/3 关后场景里恰好 1 相机/1 Protein/1 Ligand，画面覆盖率 46%+）
+- [x] 三平台包已按修复后代码重出（2026-12-16 14:06）：`HandDock.apk` 65.6 MB、
+      `HandDock-Windows.zip` 36.9 MB、`HandDock-macOS.zip` 46.1 MB，`errors=0`，无带序号副本
 
 ## 核心论证（PPT 的脊柱，别改坏）
 1. 机器两端都强：已知位点附近刚体精修 **位置 6/6 救回（0.5–6 Å）**；全盲搜索 **0/20**。
@@ -57,6 +63,11 @@
   在 `Cam.Render()` **之前**调一次。任何"像素 0.00%"先怀疑台架，别改产品代码。
 - `AddComponent` 不触发 `Awake`，要显式 `EnsureInit()`；batchmode 里 `LateUpdate` 不跑，
   HUD 要手动 `RefreshHud()`。
+- **换关后"只剩 UI"的根因（2026-12-16 修）**：`DockingDemo.Build()` 创建的相机/灯/分子/画布都是
+  **场景根物体**，而 `GameApp.StartLevel()` 原来只 `Kill(_demoRoot)`，清不掉它们。于是每进一关就
+  多一台相机，`Camera.main` 返回最早那台（第 1 关的），新关的分子渲染在别处 → 画面全黑只剩 HUD。
+  修法是 `Demo.Teardown()`（内部销毁这些根物体并清静态引用）后再 `Kill(_demoRoot)`。**新增关卡或
+  任何 `Build()` 里造根物体的代码，必须同时在 `Teardown()` 里拆掉**，否则同一症状会复发。
 - **出包会在 `Builds/` 里留下 `HandDock 2.apk` / `HandDock 3.app` 这类带序号的副本**（目标被占用时
   Finder/`ditto` 自动改名，`BuildDesktop.Run`/`BuildApk.Run` 不清理）。每次出包后必须手动检查一遍，
   只保留不带序号的最新版；历史版本挪进 `Builds/_archive/`，别让它堆在 `Builds/` 根下。
