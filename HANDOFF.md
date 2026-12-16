@@ -1,6 +1,6 @@
 # 元宇宙课程大作业 —— VR 分子对接人机协同工具
 
-更新：2026-12-15 21:06 · DSH
+更新：2026-12-16 13:23 · DSH
 
 ## 目标
 开题已顺延到 **2027-01-05～07**（原 2026-12-10 取消），交付 **14 页 PPT**（按老师模板四段式：为什么做 / 做什么 /
@@ -57,9 +57,15 @@
   在 `Cam.Render()` **之前**调一次。任何"像素 0.00%"先怀疑台架，别改产品代码。
 - `AddComponent` 不触发 `Awake`，要显式 `EnsureInit()`；batchmode 里 `LateUpdate` 不跑，
   HUD 要手动 `RefreshHud()`。
+- **出包会在 `Builds/` 里留下 `HandDock 2.apk` / `HandDock 3.app` 这类带序号的副本**（目标被占用时
+  Finder/`ditto` 自动改名，`BuildDesktop.Run`/`BuildApk.Run` 不清理）。每次出包后必须手动检查一遍，
+  只保留不带序号的最新版；历史版本挪进 `Builds/_archive/`，别让它堆在 `Builds/` 根下。
 
 ## 文件地图
 - `UnityMolVR/` — Unity 工程（`Assets/Scripts/` 运行时、`Assets/Editor/` 离屏测试入口）
+- `UnityMolVR/Builds/` — 产物目录（不进 git）。**有效产物只有 3 个**：`HandDock.apk`、
+  `HandDock-Windows.zip`、`HandDock-macOS.zip`，加未压缩的 `Desktop/HandDock.app`、`Windows/`。
+  历史版本在 `Builds/_archive/`（可整目录删）。目录说明见 `Builds/README.md`。
 - `results/unity-loop-experiments.md` — 全部实测数据（PPT 数据源）
 - `template.pptx` — 老师的开题模板
 
