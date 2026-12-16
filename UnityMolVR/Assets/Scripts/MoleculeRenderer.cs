@@ -40,6 +40,9 @@ public class MoleculeRenderer : MonoBehaviour
     public float VisualScale = 1f;
 
     public int AtomCount { get { return _pos == null ? 0 : _pos.Length; } }
+    /// <summary>绘制用相机（由 DockingDemo.Build 指定；为空时退回 Camera.main）</summary>
+    public Camera Cam;
+
     public int DrawCallsThisFrame;
 
     static readonly Dictionary<char, Color32> ElementColor = new Dictionary<char, Color32>
@@ -337,7 +340,9 @@ public class MoleculeRenderer : MonoBehaviour
     {
         DrawCallsThisFrame = 0;
         if (_mat == null || _mats == null || _mats.Length == 0) return;
-        var cam = Camera.main;
+        // 优先用装配时显式指定的相机：Camera.main 靠 tag 查找，换关时旧相机还没销毁
+        // 就会一直返回旧的那台，新分子被画进旧视锥（表现为"只剩 UI"）。
+        var cam = Cam != null ? Cam : Camera.main;
         if (cam == null) return;
 
         for (int off = 0; off < _mats.Length; off += 1023)

@@ -36,6 +36,9 @@ public class DockingController : MonoBehaviour
     Vector3[] _ligCurrent;
 
     // 相机
+    /// <summary>拾取用相机（由 DockingDemo.Build 指定；为空时退回 Camera.main）</summary>
+    public Camera Cam;
+
     Camera _cam;
 
     // 逐原子能量贡献（Σ = CurrentScore），供能量上色与反馈使用
@@ -108,13 +111,13 @@ public class DockingController : MonoBehaviour
 
     void Start()
     {
-        _cam = Camera.main;
+        _cam = Cam != null ? Cam : Camera.main;
     }
 
     void Update()
     {
         if (_grid == null) return;
-        if (_cam == null) _cam = Camera.main;
+        if (_cam == null) _cam = Cam != null ? Cam : Camera.main;
         if (_cam == null) return;
 
         HandleInput();

@@ -51,6 +51,42 @@ public class DockingDemo : MonoBehaviour
     UnityEngine.Rendering.CommandBuffer _cb;
     public Canvas Ui { get; private set; }
 
+    // Build() 造出来的东西必须自己记住：它们大多是场景根物体（相机/灯/分子/画布），
+    // 不挂在 Level_XXX 下面，所以 GameApp 只 Kill(_demoRoot) 是清不掉的——
+    // 换关后旧相机不断累积，Camera.main 永远返回第 1 关那台，新分子被画进旧视锥，
+    // 表现就是"结束关卡按下一关，只剩 UI 没有 3D"。
+    readonly List<GameObject> _owned = new List<GameObject>();
+
+    GameObject Own(GameObject go)
+    {
+        if (go != null) _owned.Add(go);
+        return go;
+    }
+
+    /// <summary>销毁本次 Build 造出的全部对象。GameApp 换关前必须调它。</summary>
+    public void Teardown()
+    {
+        // 必须先 SetActive(false) 再 Destroy：Destroy 要到帧末才真正生效，而 StartLevel
+        // 会在同一帧里立刻 Build 下一关。旧相机只要还 active，Camera.main / 拾取就会
+        // 拿到它，新分子被画进旧视锥——这就是"按下一关只剩 UI"的现场。
+        for (int i = 0; i < _owned.Count; i++)
+        {
+            var go = _owned[i];
+            if (go == null) continue;
+            go.SetActive(false);
+        }
+        for (int i = 0; i < _owned.Count; i++)
+        {
+            var go = _owned[i];
+            if (go == null) continue;
+            if (Application.isPlaying) Destroy(go);
+            else DestroyImmediate(go);
+        }
+        _owned.Clear();
+    }
+
+    void OnDestroy() { Teardown(); }
+
     Text _scoreText, _bestText, _rmsdText, _hintText;
     Text _titleText, _briefText;
     Text[] _termTexts;
@@ -118,7 +154,7 @@ public class DockingDemo : MonoBehaviour
         var crystal = lig;
 
         // ---------- 相机 ----------
-        var camGo = new GameObject("Main Camera");
+        var camGo = Own(new GameObject("Main Camera"));
         camGo.tag = "MainCamera";
         Cam = camGo.AddComponent<Camera>();
         Cam.clearFlags = CameraClearFlags.SolidColor;
@@ -137,14 +173,14 @@ public class DockingDemo : MonoBehaviour
         if (Tutorial) { _tutStep = 0; _tutYaw0 = Orbit.AccumulatedYaw; }
 
         // ---------- 灯光 ----------
-        var sunGo = new GameObject("Sun");
+        var sunGo = Own(new GameObject("Sun"));
         var sun = sunGo.AddComponent<Light>();
         sun.type = LightType.Directional;
         sun.transform.rotation = Quaternion.Euler(40f, 34f, 0f);
         sun.intensity = 1.25f;
         sun.color = new Color(1f, 0.97f, 0.92f);
 
-        var fillGo = new GameObject("Fill");
+        var fillGo = Own(new GameObject("Fill"));
         var fill = fillGo.AddComponent<Light>();
         fill.type = LightType.Directional;
         fill.transform.rotation = Quaternion.Euler(12f, -145f, 0f);
@@ -157,19 +193,21 @@ public class DockingDemo : MonoBehaviour
         BuildBackdrop(camGo);
 
         // ---------- 分子 ----------
-        var pGo = new GameObject("Protein");
+        var pGo = Own(new GameObject("Protein"));
         ProteinMol = prot;
         Protein = pGo.AddComponent<MoleculeRenderer>();
         Protein.EnsureInit();
         Protein.AtomScale = ProteinAtomScale;
         Protein.ShowHydrogens = ShowHydrogens;
+        Protein.Cam = Cam;
         Protein.SetMolecule(prot);
 
-        var lGo = new GameObject("Ligand");
+        var lGo = Own(new GameObject("Ligand"));
         Ligand = lGo.AddComponent<MoleculeRenderer>();
         Ligand.EnsureInit();
         Ligand.AtomScale = LigandAtomScale;
         Ligand.ShowHydrogens = ShowHydrogens;
+        Ligand.Cam = Cam;
         Ligand.SetMolecule(lig);
         // 配体永远不参与剖面/口袋聚焦：这两个是蛋白专用的"看进洞里"的手段。
         // 材质资产里序列化着 _ClipOn=1/_FocusOn=1，不显式关掉的话配体会被切掉正面，
@@ -189,17 +227,18 @@ public class DockingDemo : MonoBehaviour
         Ligand.SetRevealDelays(revealOrigin, 30f, 0.10f, 0.20f);
 
         // ---------- 交互 ----------
-        var cGo = new GameObject("DockingController");
+        var cGo = Own(new GameObject("DockingController"));
         Controller = cGo.AddComponent<DockingController>();
         Controller.ProteinRenderer = Protein;
         Controller.LigandRenderer = Ligand;
+        Controller.Cam = Cam;
         Controller.Setup(prot, lig, crystal);
         if (VrRig.XrPresent) cGo.AddComponent<DockingVrInput>();   // 必须和 Controller 同物体
 
         // ---------- 效果层 ----------
-        var fxGo = new GameObject("EnergyView");
+        var fxGo = Own(new GameObject("EnergyView"));
         Energy = fxGo.AddComponent<EnergyView>();
-        Sparks = new GameObject("Sparks").AddComponent<GlowPoints>();
+        Sparks = Own(new GameObject("Sparks")).AddComponent<GlowPoints>();
         Energy.Controller = Controller;
         Energy.Ligand = Ligand;
         Energy.Sparks = Sparks;
@@ -207,14 +246,14 @@ public class DockingDemo : MonoBehaviour
         Energy.Audio.EnsureInit();
 
         // ---------- 口袋能量云 ----------
-        FieldPoints = new GameObject("FieldPoints").AddComponent<GlowPoints>();
+        FieldPoints = Own(new GameObject("FieldPoints")).AddComponent<GlowPoints>();
         Field = FieldPoints.gameObject.AddComponent<PocketField>();
         Field.Points = FieldPoints;
         Field.Build(Controller.Grid, Controller.LigandCenter);
         FieldLog = PocketField.Log;
 
         // ---------- 晶体构象幽灵（对齐参考，按 G 开关）----------
-        Ghost = new GameObject("GhostPose").AddComponent<GlowPoints>();
+        Ghost = Own(new GameObject("GhostPose")).AddComponent<GlowPoints>();
         Ghost.Clear();   // 位置在 ToggleGhost() 里按需填
 
         // ---------- 渲染回路 ----------
@@ -335,7 +374,7 @@ public class DockingDemo : MonoBehaviour
     // ------------------------------------------------------------------
     void BuildUi()
     {
-        var canvasGo = new GameObject("HUD");
+        var canvasGo = Own(new GameObject("HUD"));
         Ui = canvasGo.AddComponent<Canvas>();
         Ui.renderMode = RenderMode.ScreenSpaceCamera;
         Ui.worldCamera = Cam;

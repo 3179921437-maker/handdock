@@ -196,7 +196,9 @@ public class GameApp : MonoBehaviour
 
     public void ShowSelect()
     {
-        if (_demoRoot != null) { Kill(_demoRoot); _demoRoot = null; Demo = null; }
+        if (Demo != null) Demo.Teardown();
+        if (_demoRoot != null) { Kill(_demoRoot); _demoRoot = null; }
+        Demo = null;
         CurrentIndex = -1;
         if (BootCam != null) BootCam.enabled = true;   // 回选关时把开场相机恢复，否则回来是黑屏
 
@@ -235,7 +237,12 @@ public class GameApp : MonoBehaviour
         var lv = DockingLevels.Get(i);
         if (lv == null) return;
 
+        // 旧关卡必须显式拆掉：DockingDemo.Build 造的相机/灯/分子/画布都是场景根物体，
+        // 不在 _demoRoot 下面，只 Kill(_demoRoot) 清不掉（会累积出 3 个相机、3 份分子，
+        // Camera.main 一直返回第 1 关那台，新关就只剩 UI）。
+        if (Demo != null) Demo.Teardown();
         if (_demoRoot != null) { Kill(_demoRoot); _demoRoot = null; }
+        Demo = null;
         if (_resultPanel != null) _resultPanel.SetActive(false);
         CurrentIndex = i;
 

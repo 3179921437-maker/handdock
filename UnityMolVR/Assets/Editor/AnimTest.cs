@@ -96,6 +96,16 @@ public static class AnimTest
         demo.SetFieldVisible(false);
         demo.Energy.Enabled = false;
 
+        // 背景幕布（渐变+中心柔光）会铺满整屏，LitPixels 的"和左上角背景色差异"判据
+        // 会把整片渐变都算成亮点，于是 t=0 就有 35% 亮像素、且数量随镜头/雾变化而抖动。
+        // 这个用例量的是"原子有没有逐层长出来"，所以先把幕布关掉再数。
+        // 同理，HUD 是 ScreenSpaceCamera 画布，Cam.Render() 会把它一起画进 RT：
+        // 暗角（Vignette）压暗四角后，px[0] 取的角点就成了"暗"基准，整屏中间都算亮点。
+        var backdrop = demo.Cam.transform.Find("Backdrop");
+        if (backdrop != null) backdrop.gameObject.SetActive(false);
+        bool uiWas = demo.Ui != null && demo.Ui.gameObject.activeSelf;
+        if (demo.Ui != null) demo.Ui.gameObject.SetActive(false);
+
         var rt = new RenderTexture(W, H, 24, RenderTextureFormat.ARGB32);
         rt.antiAliasing = 4;
         rt.Create();
@@ -126,6 +136,8 @@ public static class AnimTest
         Check(Alpha(barRt) >= 0.999f, "HUD 底栏淡入完成");
 
         demo.Cam.targetTexture = null;
+        if (backdrop != null) backdrop.gameObject.SetActive(true);
+        if (demo.Ui != null) demo.Ui.gameObject.SetActive(uiWas);
         rt.Release();
         UnityEngine.Object.DestroyImmediate(rt);
 
