@@ -1,6 +1,6 @@
 # HandDock v0.3.0 — 2026-12-24
 
-- **tag**：`v0.3.0`（commit __HASH__）
+- **tag**：`v0.3.0`（commit bb1c513）
 - **主题**：**开场 · 序章「尺度之旅」** —— 作品启动即入的可交互 3D 开场
   （人体 → 肺 → 细胞 → 膜上 EGFR → ATP 口袋 → 1M17；点击发光目标 → dive → reveal，无答题）
 - **版本号来源**：`UnityMolVR/ProjectSettings/ProjectSettings.asset` 的 `bundleVersion: 0.3.0`
