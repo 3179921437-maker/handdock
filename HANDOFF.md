@@ -773,3 +773,12 @@ https://github.com/settings/tokens 删掉**。SSH 已接管推送，删掉不影
 - 回退：源码 `git worktree add ../handdock-vX.Y.Z vX.Y.Z`（或 `git switch --detach vX.Y.Z`）；二进制直接用 `releases/vX.Y.Z/`。
 - `v0.1` 只有源码 tag（`b075437`），无二进制快照；更早未编号构建在 `UnityMolVR/Builds/_archive/`。
 - 桌面快捷方式改名 `HandDock-v0.2.0.app`（带版本号），旧的无版本 `HandDock.app` 不再用。
+
+### 2026-12-24 18:05 追加：桌面快捷方式统一进一个文件夹
+
+用户：「几个版本的桌面快捷方式给我统一放一个文件夹吧」。
+→ 新建 **`~/Desktop/HandDock 版本/`**，里面按版本放符号链接：`HandDock-v0.2.0.app`、`HandDock-v0.1.0.app`。
+- v0.2.0 快捷方式从桌面根挪进来；v0.1.0 的 `.app` 目录之前删过，已从 `releases/v0.1.0/HandDock-v0.1.0-macOS.zip`
+  解压回 `UnityMolVR/Builds/Desktop/HandDock-v0.1.0.app` 再建快捷方式（PlistBuddy 验版本号 0.1.0 / 0.2.0）。
+- 桌面根不再放单独的 `.app`。以后新版本也往这个文件夹里放 `HandDock-vX.Y.Z.app`。
+- 文档里 `~/Desktop/HandDock-v0.2.0.app` 的路径已全部改成 `~/Desktop/HandDock 版本/HandDock-v0.2.0.app`。
