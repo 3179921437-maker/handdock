@@ -748,7 +748,13 @@ https://github.com/settings/tokens 删掉**。SSH 已接管推送，删掉不影
 - [x] **APK 卡死排查（12:42–12:47）**：①`.gitignore` 只写了 `UnityMolVR/Temp/`，并发跑 Unity 留下 `Temp 2/`、`Temp 3/`（已补 `UnityMolVR/Temp*/` 并删）。②`Library/Bee/Android/Prj/IL2CPP/Gradle` 累积 1.6 GB / 465 个 `xxx 2.so` 重复文件，部分为 `compressed,dataless`（iCloud）→ Gradle（daemon 5601）卡在 `FileInputStream.readBytes` 读 `libunity 2.so` 上 13 分钟（jstack：execution worker RUNNABLE 但 CPU 不涨）。修法：`BuildApk.Run` 的清理数组已加入整个 `Library/Bee/Android/Prj/IL2CPP/Gradle`（Unity 下次构建会重新生成）；杀 Unity/Gradle 重跑后 **41s 成功**，APK 67.5 MB → 30.4 MB（42 条目，无重复 `global-metadata` / `libil2cpp`）。③`BuildReport.BuildSummary.totalSize` 报 424,207,685，是报告字段，不是文件大小；实际看 `ls`。
 - [x] 选关页 / 学习档案截图经 modlens 视觉复核，无重叠 / 溢出。
 - [ ] **真机（PICO）未验**：`adb devices` 为空（没头显连接），APK 仅「构建成功 + 包内容检查」。
-- [ ] git：本版改动尚未 commit/tag（上一 tag v0.1.0 / b436cfd）。
-- [ ] 没有打 v0.2.0 的 zip 到 Desktop，旧 v0.1.0 zip 还在。
+- [x] git：`15073e9 v0.2.0` + tag `v0.2.0` + push；截图提交 `0c0f2d4`。
+- [x] v0.2.0 三平台 zip 已到 `~/Desktop/`（macOS 46.1 MB / Windows 36.9 MB / APK 30.4 MB），旧 v0.1.0 zip 已删。
 
-**下一步**：① git add -A → commit → tag v0.2.0；② 打 v0.2.0 三平台 zip 到 Desktop 并交付用户；③ 用户试玩看任务板 / `H` 关键接触 / `T` 学习档案 的视觉效果；④ 有头显时装 APK 复验（`adb install -r Builds/HandDock-v0.2.0.apk`）。
+**下一步**：① **有头显时装 APK 复验**（`adb install -r Builds/HandDock-v0.2.0.apk`）→ 按 `docs/头显验收清单.md` 逐项打勾；② 用户试玩看任务板 / `H` 关键接触 / `T` 学习档案 的视觉效果；③ 头显专属三项（实机、手柄射线点 UI、真正手抓）等设备到位再做；④ 不依赖头显的可做项：任意 PDB 鲁棒性（PRD 第二个迭代未勾）。
+
+### 2026-12-24 13:00 追加：等头显期间
+
+用户：「下周我会直接把 vr 设备借来全天可使用，现在你就先保留 vr 路线，要有替代方案可以先做……」
+→ **VR 路线保留，头显专属的三项（实机验证 / 手柄射线点结果面板按钮 / 真正手抓+震动）等下周设备到了再做，不盲写**。
+先做了不依赖头显的一件：`docs/头显验收清单.md`（adb 安装/启动的 PICO 坑、10 项勾选表、四关 FPS 记录表、已知没做的三件事）。
