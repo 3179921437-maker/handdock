@@ -208,6 +208,34 @@ public static class ScaleJourneyTest
         AnimEnv.Force = false;
         AnimEnv.Reset();
 
+        // ---------- 5b. 旋转/缩放后推进 → 新站默认视角必须复位 ----------
+        // 回归：v0.4.0 的 reveal 只插值了机位没复位朝向；上一站拖转过视角时，
+        // 下一站默认画面是空的，要滚一下滚轮（调 ApplyOrbit）才看得见。
+        AnimEnv.Force = true;
+        Press(app, KeyCode.Alpha5);
+        sj = ScaleJourney.I;
+        sj.SetOrbit(38f, -18f, 0.70f);
+        Check(Quaternion.Angle(sj.Cam.transform.rotation, Quaternion.identity) > 5f,
+              "5b 测试前置：视角确实被拖转了",
+              Quaternion.Angle(sj.Cam.transform.rotation, Quaternion.identity).ToString("F1"));
+        Check(sj.PickTarget() && sj.Transitioning, "5b 转视角后 PickTarget 正常");
+        for (int i = 0; i < 8; i++) sj.StepTransition(0.5f);
+        Check(sj.StageIndex == 1 && !sj.Transitioning, "5b 转视角后能走到第 1 站");
+        Check(Quaternion.Angle(sj.Cam.transform.rotation, Quaternion.identity) < 0.5f,
+              "5b 新站默认朝向已复位（不再是上一站拖转的角度）",
+              Quaternion.Angle(sj.Cam.transform.rotation, Quaternion.identity).ToString("F1"));
+        Vector3 ts5b = sj.Cam.WorldToScreenPoint(sj.TargetWorldPos);
+        Check(ts5b.z > 0f && ts5b.x > 0f && ts5b.x < Screen.width && ts5b.y > 0f && ts5b.y < Screen.height,
+              "5b 新站目标默认就在画面内",
+              "ts=" + ts5b.x.ToString("F0") + "," + ts5b.y.ToString("F0") + " z=" + ts5b.z.ToString("F2"));
+        Check(Mathf.Abs(sj.ZoomFactor - 1f) < 0.01f && Mathf.Abs(sj.OrbitYaw) < 0.01f
+              && Mathf.Abs(sj.OrbitPitch) < 0.01f,
+              "5b 新站的 yaw/pitch/zoom 回到基准值");
+        Press(app, KeyCode.Escape);
+        Check(!ScaleJourney.Active, "5b 收尾 ESC 回选关");
+        AnimEnv.Force = false;
+        AnimEnv.Reset();
+
         // ---------- 6. 无模型资源时：primitive 兜底不能报错 ----------
         ScaleJourney.DisableModelResources = true;
         Press(app, KeyCode.Alpha5);

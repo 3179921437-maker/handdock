@@ -1,6 +1,6 @@
 # 元宇宙课程大作业 —— VR 分子对接人机协同工具
 
-更新：2026-12-24 21:42 · DSH
+更新：2026-12-24 22:08 · DSH
 
 ## 目标
 开题已顺延到 **2027-01-05～07**（原 2026-12-10 取消），交付 **14 页 PPT**（按老师模板四段式：为什么做 / 做什么 /
@@ -784,7 +784,9 @@ https://github.com/settings/tokens 删掉**。SSH 已接管推送，删掉不影
 - 文档里 `~/Desktop/HandDock-v0.2.0.app` 的路径已全部改成 `~/Desktop/HandDock 版本/HandDock-v0.2.0.app`。
 
 
-### 2026-12-24 21:00 追加：v0.3.0 —— 「尺度之旅」（人体 → 肺 → 细胞 → 膜上 EGFR → ATP 口袋 → 1M17）
+### ~~2026-12-24 21:00 追加：v0.3.0 答题版「尺度之旅」（已作废 · 废案，仅留档）~~
+
+> **废案**：用户 21:00 反馈「变成纯答题太 low，要整合进作品开头的可交互 3D 场景」→ 整个答题版作废。当前版本见下方「v0.3.0（重做版）」。其 Z-Anatomy 资产 / 科学文案 / 来源仍沿用。
 
 **背景**：开题被老师点评「内容太浅薄 / 前景不明 / 面向群体不清 / 蛋白质模型真实吗」后，用户提出
 **大幅拓展**：一条从宏观到微观的尺度线（用户 m23805「必须得到大幅度的拓展」）。三组并行（团队）：
@@ -836,7 +838,7 @@ https://github.com/settings/tokens 删掉**。SSH 已接管推送，删掉不影
 `screenshots/` 并在 README 引用（可选）。
 
 
-### 2026-12-24 21:42 追加：v0.4.0 —— 开场 · 序章「尺度之旅」重做（启动即入 + 可交互 3D + dive/reveal）
+### 2026-12-24 22:08 追加：v0.3.0（重做版）—— 开场 · 序章「尺度之旅」（启动即入 + 可交互 3D + dive/reveal）
 
 **用户反馈（21:00）**：「我按了 5 看了……我说的这个维度流程不是要做单独的"关卡"，而是直接整合进
 作品的整个开头流程里去。再就是做的很偏，这变成纯答题来的，太 low 了，肯定是那种一样的可交互
@@ -862,5 +864,29 @@ https://github.com/settings/tokens 删掉**。SSH 已接管推送，删掉不影
 - `ShotScale`：六站截图 + `/tmp/scale_dive_mid.png` / `scale_reveal_start.png` / `scale_reveal_mid.png`。
 - **回归**：`./run_tests.sh` → **20/20 PASS**（`Logs/regress/regress-20261224-213158.txt`）；
   `ScaleJourneyTest` 8 s PASS。modlens 复核六站截图文案与版面正常、ring 可见。
-- **文档/版本**：bundleVersion 0.4.0；README / PRD §3.4 / CHANGELOG v0.4.0 / GOVERNANCE 行 / 使用说明 / TESTING。
-  build 与 release 完成后补数字：macOS 112,128,602 / Windows 89,660,874 / APK 31,314,939。
+- **文档/版本**：bundleVersion 0.3.0（用户要求回收 0.3.0 编号 → 0.3.0）；README / PRD §3.4 / CHANGELOG v0.3.0 / GOVERNANCE 行 / 使用说明 / TESTING。
+  build 与 release 完成后补数字：macOS 112,128,602 / Windows 89,660,874 / APK 31,317,467（0.3.0 重出）。
+
+
+### 2026-12-24 22:08 追加：v0.3.0 修订 —— 转视角后新站空画面 bug + 版本号回到 0.3.0
+
+**用户反馈（21:59）**：①「现在还是算是 0.3.0 版本好吗，之前的当废案」；②「到中间环节，默认又不显示东西了，
+只有按了滚轮进行了缩放操作，object 才显现，否则啥也没有」。
+
+- **真因**：`ScaleJourney.GoToStage` 把 `_yaw/_pitch/_zoom` 归零，但没把 `Camera.transform.rotation` 复位；
+  reveal 只插值位置。上一站拖转过视角 → 新站镜头朝向还是旧角度 → 画面空；滚轮触发 `ApplyOrbit()` 才把朝向改回来。
+- **修法**（`Assets/Scripts/ScaleJourney.cs`）：
+  `_fromRot/_toRot` 字段；`PickTarget` 里 `_toRot = Quaternion.LookRotation(dir)`，dive 用
+  `Quaternion.SlerpUnclamped(_fromRot, _toRot, e)` 朝目标转头；`GoToStage` 进 reveal 前与 reveal 结束时
+  都把 rotation 复位 `Quaternion.identity`；新增 `public void SetOrbit(yaw,pitch,zoom)`（夹取 -55..55 / .58..1.15）。
+- **回归**：`ScaleJourneyTest` 加 5b 段（`SetOrbit(38,-18,0.7)` → `PickTarget` → `StepTransition` ×8 →
+  朝向 <0.5°、目标在屏内、yaw/pitch/zoom 回基准）→ `./run_tests.sh ScaleJourneyTest` PASS 9s。
+  核心回归 **20/20 PASS**（`Logs/regress/regress-20261224-220538.txt`）。
+- **版本号回收（用户要求）**：`bundleVersion 0.4.0 → 0.3.0`；重建三平台：
+  macOS 112,128,602 B / Windows 89,660,874 B / APK 31,317,467 B（BuildReport 427,331,894）。
+  旧答题版存档 → `releases/_scrapped/v0.3.0-答题版/`；`releases/v0.4.0/` 删；tag v0.4.0 删；
+  tag v0.3.0 改指本次 commit；v0.3.0 归档重做。
+- 旧构建（答题版/. v0.4.0）挪到 `/tmp/handdock_scrap_builds/`（临时，不交付）。
+
+**下一步**：① 等用户再跑一下开场，确认转视角→推进后不再空画面；② 头显到位后照 `docs/头显验收清单.md` 验
+（含新增的 1a/1b/1c 开场项）；③ 其它同前（开题 PPT / 演示视频等用户叫）。

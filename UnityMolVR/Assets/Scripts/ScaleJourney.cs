@@ -139,6 +139,7 @@ public class ScaleJourney : MonoBehaviour
     int _phase;
     float _phaseT, _phaseDur;
     Vector3 _fromPos, _toPos;
+    Quaternion _fromRot = Quaternion.identity, _toRot = Quaternion.identity;
     float _fromFov = 36f, _toFov = 36f;
     float _fadeAlpha;
     float _yaw, _pitch, _zoom = 1f;
@@ -340,6 +341,15 @@ public class ScaleJourney : MonoBehaviour
         _cam.transform.position = -(rot * Vector3.forward) * (baseDist * _zoom);
     }
 
+    /// <summary>程序化设置视角（测试 / 脚本用）。yaw、pitch 为度，zoom 1 = 基准距离。</summary>
+    public void SetOrbit(float yaw, float pitch, float zoom)
+    {
+        _yaw = yaw;
+        _pitch = Mathf.Clamp(pitch, -55f, 55f);
+        _zoom = Mathf.Clamp(zoom, 0.58f, 1.15f);
+        ApplyOrbit();
+    }
+
     /// <summary>测试/辅助：这个屏幕点是不是落在当前阶段的目标上。</summary>
     public bool ScreenIsOnTarget(Vector2 screenPoint)
     {
@@ -386,6 +396,8 @@ public class ScaleJourney : MonoBehaviour
         Vector3 cp = _cam.transform.position;
         Vector3 dir = (wp - cp).normalized;
         _fromPos = cp;
+        _fromRot = _cam.transform.rotation;
+        _toRot = Quaternion.LookRotation(dir, Vector3.up);
         _fromFov = _cam.fieldOfView;
         _toPos = wp - dir * 0.55f;
         _toFov = 14f;
@@ -461,6 +473,9 @@ public class ScaleJourney : MonoBehaviour
         _toFov = 36f;
         _fadeAlpha = 0.92f;
         if (root != null) root.transform.localScale = Vector3.one * 0.94f;
+        // 新尺度的 reveal 从基准机位开始，朝向必须回到正前方——否则会沿用上一站
+        // 用户拖转过的视角，画面里什么都看不到，直到滚轮触发 ApplyOrbit 才复位。
+        if (_cam != null) _cam.transform.rotation = Quaternion.identity;
         if (_fadeImg != null) _fadeImg.gameObject.SetActive(true);
         ApplyFade();
         UpdateRing();
@@ -494,6 +509,7 @@ public class ScaleJourney : MonoBehaviour
             if (_cam != null)
             {
                 _cam.transform.position = Vector3.LerpUnclamped(_fromPos, _toPos, e);
+                _cam.transform.rotation = Quaternion.SlerpUnclamped(_fromRot, _toRot, e);
                 _cam.fieldOfView = Mathf.LerpUnclamped(_fromFov, _toFov, e);
             }
             _fadeAlpha = e * 0.92f;
@@ -523,7 +539,12 @@ public class ScaleJourney : MonoBehaviour
         if (t >= 1f)
         {
             _phase = 0;
-            if (_cam != null) { _cam.transform.position = _toPos; _cam.fieldOfView = _toFov; }
+            if (_cam != null)
+            {
+                _cam.transform.position = _toPos;
+                _cam.transform.rotation = Quaternion.identity;
+                _cam.fieldOfView = _toFov;
+            }
             if (root != null) root.transform.localScale = Vector3.one;
             _fadeAlpha = 0f;
             ApplyFade();

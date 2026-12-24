@@ -73,7 +73,7 @@
 
 ### 2.2 回归门禁（唯一判据）
 
-- 核心回归：`./run_tests.sh`，必须 `FAIL=0`（v0.1.0 基线 16 项；v0.2.0 加 `SelectScreenTest` / `InteractionTest` / `LearningReportTest` → 19 项；v0.3.0 加 `ScaleJourneyTest` → **20 项，20/20 PASS**（v0.4.0 同 20 项，`ScaleJourneyTest` 重写））。
+- 核心回归：`./run_tests.sh`，必须 `FAIL=0`（v0.1.0 基线 16 项；v0.2.0 加 `SelectScreenTest` / `InteractionTest` / `LearningReportTest` → 19 项；v0.3.0 加 `ScaleJourneyTest`（开场交互自检）→ **20 项，20/20 PASS**）。
 - 规则来自 `TESTING.md` §5：「**AI 改了什么，就给什么加一道断言**」。
   - 新交互 → 有「这个交互真的生效」的测试
   - 修 bug → 有「这个 bug 不会回来」的测试
@@ -88,8 +88,7 @@
 |---|---|---|---|
 | v0.1.0 | 2026-12-17 | 版本号落地（`AppVersion`）、三平台带版本号出包、反馈修复（能量音、相机、RuntimeStats）、数据审计、科研接口定位 | 核心回归 16/16 PASS；macOS 110,770,222 B / Windows 88,305,688 B / APK 67,554,819 B |
 | v0.2.0 | 2026-12-24 | 「关键接触」可视化（H 键）、选关页「任务板」重做、学习档案 · 监管台（T 键）、监管与合规文档 | 核心回归 19/19 PASS（`Logs/regress/regress-20261224-122347.txt`）；macOS 110,788,910 B / Windows 88,324,576 B / APK 30,448,237 B；APK 内无重复 `global-metadata`/`libil2cpp`（42 条目，76.59 MB 解包） |
-| v0.3.0 | 2026-12-24 | **尺度之旅**：人体→肺→细胞→膜上 EGFR→ATP 口袋→1M17（选关页按 5）；Z-Anatomy 人体/肺模型 + ScaleJourneyTest | 核心回归 20/20 PASS（`Logs/regress/regress-20261224-195752.txt`）；构建大小：macOS 112,127,066 / Windows 89,659,338 / APK 31,315,563 |
-| v0.4.0 | 2026-12-24 | **开场 · 序章「尺度之旅」重做**：启动即入、点击 3D 发光目标 → dive → reveal；去掉答题；`ScaleJourneyTest` 重写 | 核心回归 20/20 PASS（`Logs/regress/regress-20261224-213158.txt`）；构建大小：macOS 112,128,602 / Windows 89,660,874 / APK 31,314,939 |
+| v0.3.0 | 2026-12-24 | **开场 · 序章「尺度之旅」**（启动即入）：点击 3D 发光目标 → dive → reveal；`ScaleJourneyTest` 重写；Z-Anatomy 人体/肺模型 | 核心回归 20/20 PASS（`Logs/regress/regress-20261224-220538.txt`）；构建大小：macOS 112,128,602 / Windows 89,660,874 / APK 31,317,467 |
 
 > 每个版本都有一行记录；**没有记录 = 没有发布**。
 

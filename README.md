@@ -3,7 +3,7 @@
 > 元宇宙技术与应用 · 课程大作业 · v0.4
 > 把药物分子放进靶点口袋，看它到底合不合适。
 
-**仓库**：https://github.com/3179921437-maker/handdock ｜ **版本**：`v0.4.0`
+**仓库**：https://github.com/3179921437-maker/handdock ｜ **版本**：`v0.3.0`
 
 **一句话**：全自动对接算法在"不知道往哪放"时成功率是 0/20，但人给一个大概正确的初值后，
 机器就能把它修到 2 埃以内（20/20）。HandDock 就是那个"让人给初值"的 VR 工作台。
@@ -14,12 +14,12 @@
 
 ### macOS（最快，双击即可）
 
-桌面的 `~/Desktop/HandDock 版本/` 文件夹里按版本放着快捷方式（如 `HandDock-v0.4.0.app`），双击进入选关界面。
+桌面的 `~/Desktop/HandDock 版本/` 文件夹里按版本放着快捷方式（如 `HandDock-v0.3.0.app`），双击进入选关界面。
 如果提示"无法验证开发者"：右键 → **打开** → 再点一次「打开」（只问一次）。
 
 或命令行：
 ```bash
-open UnityMolVR/Builds/Desktop/HandDock-v0.4.0.app
+open UnityMolVR/Builds/Desktop/HandDock-v0.3.0.app
 ```
 
 ### Windows
@@ -30,7 +30,7 @@ open UnityMolVR/Builds/Desktop/HandDock-v0.4.0.app
 ### 头显（PICO Neo 3 / Quest）
 
 ```bash
-adb install -r UnityMolVR/Builds/HandDock-v0.4.0.apk
+adb install -r UnityMolVR/Builds/HandDock-v0.3.0.apk
 ```
 
 > ⚠️ **VR 模式未在真实头显上验证过**（组内暂无设备）。代码路径已实现并通过几何/点击自检，
@@ -125,9 +125,9 @@ cd UnityMolVR
 cd UnityMolVR
 U=/Applications/Unity/Unity.app/Contents/MacOS/Unity
 
-$U -batchmode -projectPath . -executeMethod BuildDesktop.Run -quit   # macOS → Builds/Desktop/HandDock-v0.4.0.app
-$U -batchmode -projectPath . -executeMethod BuildWindows.Run -quit   # Windows → Builds/Windows-v0.4.0/HandDock.exe
-$U -batchmode -projectPath . -executeMethod BuildApk.Run -quit       # Android → Builds/HandDock-v0.4.0.apk
+$U -batchmode -projectPath . -executeMethod BuildDesktop.Run -quit   # macOS → Builds/Desktop/HandDock-v0.3.0.app
+$U -batchmode -projectPath . -executeMethod BuildWindows.Run -quit   # Windows → Builds/Windows-v0.3.0/HandDock.exe
+$U -batchmode -projectPath . -executeMethod BuildApk.Run -quit       # Android → Builds/HandDock-v0.3.0.apk
 ```
 
 ---

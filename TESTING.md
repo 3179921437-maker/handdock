@@ -95,7 +95,7 @@ PASS=16  FAIL=0  未判定=0
 
 ### 3.1 核心回归（`core`，默认跑这 20 个，约 2–3 分钟）
 
-> v0.2.0 起新增 `SelectScreenTest` / `InteractionTest` / `LearningReportTest`；v0.3.0 新增 `ScaleJourneyTest`（v0.4.0 重写为开场交互自检）。下表的断言只列到 v0.1；完整清单以 `./run_tests.sh --list` 为准。
+> v0.2.0 起新增 `SelectScreenTest` / `InteractionTest` / `LearningReportTest`；v0.3.0 新增 `ScaleJourneyTest`（开场交互自检）。下表的断言只列到 v0.1；完整清单以 `./run_tests.sh --list` 为准。
 
 | 测试 | 守什么 | 关键断言 |
 |---|---|---|
@@ -223,7 +223,7 @@ git tag -n1                # 看版本标签
 构建产物不进 git（`.gitignore` 排除），通过 zip 分发：
 - `UnityMolVR/HandDock-Windows-动画版.zip`（36.9 MB）
 - `UnityMolVR/Builds/HandDock.apk`（43.5 MB）
-- `~/Desktop/HandDock 版本/HandDock-v0.4.0.app`（macOS 快捷方式，符号链接指向 `Builds/Desktop/HandDock-v0.4.0.app`）
+- `~/Desktop/HandDock 版本/HandDock-v0.3.0.app`（macOS 快捷方式，符号链接指向 `Builds/Desktop/HandDock-v0.3.0.app`）
 
 ---
 
@@ -237,8 +237,7 @@ git tag -n1                # 看版本标签
 |---|---|---|---|
 | **2026-12-15 14:18** | **核心 16 项** | **PASS=16 FAIL=0（约 75 秒）** | **v0.1 基线**，日志 `Logs/regress/regress-20261215-141756.txt` |
 | 2026-12-24 12:23 | 核心 19 项 | PASS=19 FAIL=0 | v0.2.0（任务板/关键接触/学习档案），`regress-20261224-122347.txt` |
-| **2026-12-24 19:57** | **核心 20 项** | **PASS=20 FAIL=0** | **v0.3.0 尺度之旅**，`regress-20261224-195752.txt` |
-| **2026-12-24 21:31** | **核心 20 项** | **PASS=20 FAIL=0** | **v0.4.0 开场·尺度之旅（交互重做）**，`regress-20261224-213158.txt` |
+| **2026-12-24 22:06** | **核心 20 项** | **PASS=20 FAIL=0** | **v0.3.0 开场·尺度之旅（视角复位修订）**，`regress-20261224-__REGRESS__` |
 | 2026-12-14 | AnimTest 45 项 + 回归 | 全 PASS | 动画层引入后 |
 | 2026-12-14 | FlowTest / UiCheck / HintTest | 全 PASS | ESC 修复后 |
 | 2026-12-13 | FlowTest / TermsTest / PixelCheck / EnergyColorTest / TutorialTest / OrbitTest / UiCheck / MoveTest / AutoDockTest | 全 PASS | 视角/分解/引导/染色/共价配体 |

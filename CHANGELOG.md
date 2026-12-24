@@ -6,82 +6,44 @@
 
 ---
 
-## v0.4.0 — 2026-12-24
+## v0.3.0 — 2026-12-24
 
-主题：**开场 · 序章「尺度之旅」重做 —— 从「答题关卡」变成作品启动即入的可交互 3D 开场**
-（用户反馈：整合进作品的开头流程、不做成单独的答题关卡；要可交互场景和转场动画）。
+主题：**开场 · 序章「尺度之旅」—— 作品启动即入的可交互 3D 开场**
+（人体 → 肺 → 细胞 → 膜上 EGFR → ATP 口袋 → 1M17；点击发光目标 → dive → reveal，无答题）
 
 ### Changed
 
 - **`ScaleJourney.cs` 重做**：同一 3D 场景的六站，去掉选项题与对错反馈。每站一枚发光目标，
-  鼠标点中（射线命中 / 屏幕距离 ≤46 px）→ 0.9 s 镜头 dive（FOV 36°→25°，朝目标推进）
+  鼠标点中（屏幕距离 ≤46 px）→ 0.9 s 镜头 dive（FOV 36°→25°，朝目标推进）
   → 1.15 s 下一尺度 reveal（0.82→1.0）→ 文案淡入；转场中忽略点击，点偏只给重试提示。
 - **启动即入**：`GameApp.ShouldPlayIntro()` / `IntroOnBoot`（默认开）：启动自动进入序章；
   `-skipintro` / `-autoshot` / `-selftest-back` 不自动播，editmode 测试停在选关
   （`IntroForceInEditMode` 可强制验「启动即入」）。
 - `ESC` 随时跳过回选关；走到第 5 站出现「进入选关」按钮 → 选关页；选关脚注改「5 重看序章」。
 - 版面重排：顶栏（章节 / 范围 / 口径 / ESC）、尺标、标题、说明、指令、底部提示；
-  第 5 站隐藏反馈行给按钮让位；`ScaleJourneyTest` / `ShotScale` 按新交互重写（新增 dive/reveal 中段截图）。
-- `ScaleJourneyTest` 重写（388 条 PASS）：点偏/点中、转场吃输入、ESC/Enter、primitive 兜底、启动即入、版面。
-- 文档与版本号：0.4.0。
+  第 5 站隐藏反馈行给按钮让位；`ShotScale` 新增 dive/reveal 中段截图。
+- 解剖资产：Z-Anatomy 人体 / 肺（`Resources/Scale/body.fbx`、`lung.fbx`，CC BY-SA 4.0）；
+  科学文案 `docs/scale-journey-science.md`。
+
+### Fixed
+
+- **新一站默认空画面**：上一站拖转过视角后，`GoToStage` 把 `_yaw/_pitch/_zoom` 归零却没复位
+  `Camera.transform.rotation`，reveal 只插值机位 → 新站朝向仍是旧视角，要滚一下滚轮触发
+  `ApplyOrbit()` 才看得见。现在 dive 会 `SlerpUnclamped` 朝目标转头、reveal 起止都把朝向复位为
+  identity；`ScaleJourney.SetOrbit()` 供测试；`ScaleJourneyTest` 加 5b 段回归。
+- 版本号回收：用户定 **当前这一版仍叫 v0.3.0**；此前答题版尺度之旅（原 v0.3.0）作废 →
+  `releases/_scrapped/v0.3.0-答题版/`；v0.4.0 中间编号作废，tag 删除。
 
 ### Tests
 
-- 核心回归 **20/20 PASS**：`Logs/regress/regress-20261224-213158.txt`。
+- 核心回归 **20/20 PASS**：`Logs/regress/regress-20261224-220538.txt`。
+- `ScaleJourneyTest` 含新增 5b（旋转 38°/-18°、zoom 0.7 后走完 dive+reveal → 朝向 identity、
+  目标在屏内、yaw/pitch/zoom 归位）。
 - 六站截图 + dive / reveal 中段经 modlens 复核。
 
 ### Known / not done
 
-- 示意层仍为示意；1M17 是野生型激酶结构域，不是全长/突变体（同 v0.3.0 口径）。
-
----
-
-## v0.3.0 — 2026-12-24
-
-主题：**尺度之旅 —— 从器官到分子**（人体 → 肺 → 细胞 → 膜上 EGFR → ATP 口袋 → 1M17）。
-
-### Added
-
-- **尺度之旅**（`Assets/Scripts/ScaleJourney.cs` + `GameApp.cs`）
-  - 选关页按 `5` 进入；六站 `~1.7 m → ~10 cm → ~10 μm → ~100 nm → ~2 nm → Å`：
-    人体 · 找肺 → 肺 · 癌变起点 → 细胞 · 生长信号 → 膜上 EGFR → ATP 口袋 → 对接 · 1M17。
-  - 每站一道选择题：答错给反馈不前进；答对后 Enter / 空格才继续放大。第 6 站「对接 · 1M17」
-    没有选项，只有「把 erlotinib 摆进 ATP 口袋。」与「进入 EGFR 关」→ `StartLevel(1)`。
-  - 每站有尺标（当前尺度黄色高亮）、事实 / 来源、常驻口径「器官：真实解剖数据 · 细胞/膜：示意 ·
-    分子：PDB 1M17 + erlotinib」；stage 2/3 标「示意」；stage 3–5 写明「1M17 = 野生型 kinase
-    domain（671–998），不是全长、不是突变体」。
-  - 3D：stage 0 用真 `Scale/body`（Z-Anatomy 肌肉人体，1.70 m）并高亮 `Scale/lung`；
-    stage 1 用真 `Scale/lung`；stage 2–4 是程序化示意体（细胞 / 膜 / 口袋）。AnimEnv.On=false
-    时瞬时到位；`ScaleJourney.DisableModelResources` 的 primitive 兜底路径也过测试。
-  - 输入：`1`–`4` 选项（也可点按钮）、`Enter` / 空格继续、`ESC` 回选关；
-    `ScaleJourney.Active` 期间 `GameApp` 的全局热键整体让位。
-- **解剖资产管线** `tools/scale-assets/`（Blender 5.2.3 无头脚本，Z-Anatomy → Unity）
-  - `Scale/body.fbx` 27,630 tris / 14,803 verts（MuscularSystem100，683 mesh join → Decimate，1.70 m）
-  - `Scale/lung.fbx` 27,498 tris / 13,817 verts（Visceral100 五叶 join，材质 LungLeft / LungRight）
-  - `results/scale-preview/body.png`、`lung.png`；`results/scale-assets.md`（数字 / 许可 / 坑）
-- **`docs/scale-journey-science.md`**：五题文案 + 答题反馈 + 事实 + 一手来源
-  （FDA label / UniProt P00533 / PMID 12196540 / 15118073 / ACS / NCI）+ 许可表。
-- **`Assets/Editor/ShotScale.cs`**：六站实机截图脚本（batchmode，1280×720）。
-- **`Assets/Editor/ScaleJourneyTest.cs`**：按 5 进入 → 错题不前进 → 答对继续 → ESC → 交棒
-  EGFR 关 → 禁用真资源兜底路径。
-
-### Tests
-
-- 核心回归 **20/20 PASS**：`Logs/regress/regress-20261224-195752.txt`
-  （原 19 + `ScaleJourneyTest`）；`ScaleJourneyTest` 单独一轮 332 条 PASS（`regress-20261224-195626.txt`）。
-- 六站截图经 modlens 复核（stage 0 人体 / 肺在画面、文字不越界）。
-
-### Changed
-
-- `GameApp.cs`：选关脚注加「5 尺度之旅」；`StartScaleJourney()`；`ShowSelect` / `StartLevel`
-  先 `ScaleJourney.ForceClose()`；`KeyProbe` / `KeyDown` 测试钩子。
-- 文档：README / PRD 升 v0.3（新增「尺度之旅」章节与 F14）；
-  GOVERNANCE 增加 v0.3.0 记录；`docs/使用说明.md` 增加尺度之旅一节。
-
-### Known / not done
-
-- **细胞 / 膜上 EGFR 层是示意**（无权威 3D 数据集）；1M17 是野生型 EGFR 激酶结构域，不是全长、不是突变体。
-- 头显实机仍未验（等设备）；窗口播放器的真实视觉观感建议人眼过一遍（batchmode 截图已做）。
+- 示意层仍为示意；1M17 是野生型激酶结构域，不是全长/突变体。
 
 ---
 
