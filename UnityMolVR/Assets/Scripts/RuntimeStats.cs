@@ -21,7 +21,9 @@ public class RuntimeStats : MonoBehaviour
     Canvas _canvas;
     Text _text;
     Camera _owner;
-    bool _visible = true;
+    // 默认关闭：这是给开发/演示自检用的面板，不该一进应用就压在画面上。
+    // 桌面 F1、头显右手 B/Y 随时打开。
+    bool _visible = false;
 
     float _ema = 60f;
     float _next;
@@ -76,6 +78,8 @@ public class RuntimeStats : MonoBehaviour
         _text.horizontalOverflow = HorizontalWrapMode.Overflow;
         _text.verticalOverflow = VerticalWrapMode.Overflow;
         _text.raycastTarget = false;
+
+        _canvas.enabled = _visible;
     }
 
     void Update()
@@ -89,15 +93,13 @@ public class RuntimeStats : MonoBehaviour
 
         ToggleCheck();
 
-        // 相机每关会换（重建 DockingDemo），跟着走
+        // 相机每关会换（重建 DockingDemo），面板跟着走。
+        // 只摆画布自己的世界位姿，绝不 SetParent 到相机上 —— 这个组件挂在 HandDock 根物体上，
+        // 一旦 reparent，整个 AppUI 画布（选关界面）都会变成相机的子物体；
+        // 换关时 DockingDemo.Teardown() 先 SetActive(false) 再 Destroy 旧相机，
+        // 于是选关界面的父链被一起关掉，按 B/ESC 回来就是全黑。
         var cam = Camera.main;
-        if (cam != null && cam != _owner)
-        {
-            _owner = cam;
-            transform.SetParent(cam.transform, false);
-            transform.localPosition = PanelLocal;
-            transform.localRotation = Quaternion.Euler(0f, 0f, 0f);
-        }
+        if (cam != null) PlaceInFront(cam);   // 每帧贴着相机走（原来靠 reparent，代价是整个 AppUI 被拖下水）
 
         if (_canvas != null) _canvas.enabled = _visible;
         if (_drRec.Valid && _drRec.Count > 0) _batch = (int)_drRec.LastValue;
@@ -115,8 +117,24 @@ public class RuntimeStats : MonoBehaviour
             _visible = !_visible;
     }
 
+    /// <summary>把画布摆到相机前（只改画布世界位姿，不 reparent）。</summary>
+    public void PlaceInFront(Camera cam)
+    {
+        if (cam == null || _canvas == null) return;
+        _owner = cam;
+        _canvas.transform.SetPositionAndRotation(
+            cam.transform.TransformPoint(PanelLocal), cam.transform.rotation);
+    }
+
     /// <summary>editmode 截图脚本没有 Update，手动刷一次</summary>
-    public void ForceRefresh() { if (_text == null) BuildCanvas(); _visible = true; if (_canvas != null) _canvas.enabled = true; Refresh(); }
+    public void ForceRefresh()
+    {
+        if (_text == null) BuildCanvas();
+        PlaceInFront(Camera.main);
+        _visible = true;
+        if (_canvas != null) _canvas.enabled = true;
+        Refresh();
+    }
 
     /// <summary>出图用：程序化开关，F1 仍可再切回来</summary>
     public void SetVisible(bool v) { _visible = v; if (_canvas != null) _canvas.enabled = v; }

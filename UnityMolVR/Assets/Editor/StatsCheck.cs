@@ -18,9 +18,7 @@ public static class StatsCheck
         var st = RuntimeStats.I;
         if (st == null) { Debug.Log("STATSCHECK fail: no RuntimeStats"); return; }
 
-        st.transform.SetParent(demo.Cam.transform, false);
-        st.transform.localPosition = RuntimeStats.PanelLocal;
-        st.transform.localRotation = Quaternion.identity;
+        st.PlaceInFront(demo.Cam);
         st.ForceRefresh();
 
         var canvas = st.GetComponentInChildren<Canvas>();

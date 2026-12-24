@@ -1,7 +1,7 @@
 using UnityEditor;
 using UnityEngine;
 
-/// <summary>命令行出 Android APK（Quest 可直接侧载）。</summary>
+/// <summary>命令行出 Android APK（Quest 可直接侧载）。产物名带版本号。</summary>
 public static class BuildApk
 {
     public static void Run()
@@ -14,11 +14,12 @@ public static class BuildApk
         //   若删完还报 duplicate symbol，再删 Library/Bee（代价是一次 ~2 分钟全量重建）。
         foreach (var d in new[] { "Temp/il2cppOutput", "Temp/gradleOut", "Temp/StagingArea", "Library/il2cppBuildCache" })
             if (System.IO.Directory.Exists(d)) System.IO.Directory.Delete(d, true);
+        var outApk = "Builds/HandDock-" + AppVersion.Tag + ".apk";
         var scenes = new[] { "Assets/Scenes/HandDock.unity" };
         var report = BuildPipeline.BuildPlayer(new BuildPlayerOptions
         {
             scenes = scenes,
-            locationPathName = "Builds/HandDock.apk",
+            locationPathName = outApk,
             target = BuildTarget.Android,
             options = BuildOptions.None,
         });

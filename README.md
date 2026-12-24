@@ -19,7 +19,7 @@
 
 或命令行：
 ```bash
-open UnityMolVR/Builds/Desktop/HandDock.app
+open UnityMolVR/Builds/Desktop/HandDock-v0.1.0.app
 ```
 
 ### Windows
@@ -30,7 +30,7 @@ open UnityMolVR/Builds/Desktop/HandDock.app
 ### 头显（PICO Neo 3 / Quest）
 
 ```bash
-adb install -r UnityMolVR/Builds/HandDock.apk
+adb install -r UnityMolVR/Builds/HandDock-v0.1.0.apk
 ```
 
 > ⚠️ **VR 模式未在真实头显上验证过**（组内暂无设备）。代码路径已实现并通过几何/点击自检，
@@ -102,9 +102,9 @@ cd UnityMolVR
 cd UnityMolVR
 U=/Applications/Unity/Unity.app/Contents/MacOS/Unity
 
-$U -batchmode -projectPath . -executeMethod BuildDesktop.Run -quit   # macOS → Builds/Desktop/
-$U -batchmode -projectPath . -executeMethod BuildWindows.Run -quit   # Windows → Builds/Windows/
-$U -batchmode -projectPath . -executeMethod BuildApk.Run -quit       # Android → Builds/HandDock.apk
+$U -batchmode -projectPath . -executeMethod BuildDesktop.Run -quit   # macOS → Builds/Desktop/HandDock-v0.1.0.app
+$U -batchmode -projectPath . -executeMethod BuildWindows.Run -quit   # Windows → Builds/Windows-v0.1.0/HandDock.exe
+$U -batchmode -projectPath . -executeMethod BuildApk.Run -quit       # Android → Builds/HandDock-v0.1.0.apk
 ```
 
 ---
@@ -178,6 +178,23 @@ molecular-docking-vr/
 | **任意 PDB 鲁棒性未做** | 只支持四关预置结构，异常 PDB 行为未覆盖 |
 | **不是完整对接引擎** | 不实现构象搜索/柔性配体/溶剂化，是"人给初值 + 机器精修" |
 | **Windows 只在虚拟机验证** | Win11 ARM + Prism 模拟 x64，性能不代表真机 |
+| **不是科研模式** | 四关都是「有标准答案」的教学题（RMSD/BEST 直接可见），当前没有盲测/自定义体系入口 |
+
+---
+
+## 可拓展前景：科研接口（v0.1 不做）
+
+现在四关都是**有标准答案**的教学题。同一套打分 / 能量分解 / 精修，从架构上可以这样长出
+「科研」分支（只是留了口子，**本版不实现**）：
+
+1. **盲测模式**——选 4 关之外的 held-out 共晶、初始 pose 随机、隐藏 RMSD 与提示，只给分数和
+   能量分解；记录并导出位姿、轨迹、用时。用来回答一个真问题：*人 + 打分函数能不能补上
+   纯机器盲搜 0/20 的区间？*（证据见 `results/unity-loop-experiments.md`）
+2. **研究台**——任意 PDB + 候选配体，没有标准答案（无 RMSD），只做「位姿假设」并导出给离线
+   Vina / 湿实验复核。
+
+诚实边界：本项目的打分是**刚体、无溶剂、无质子化**的经验函数，因此这条前景只能叫
+「位姿假设生成器」；**不能说 v0.1 已经能研发新药**。
 
 ---
 

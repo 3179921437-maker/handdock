@@ -26,11 +26,21 @@ public class GameApp : MonoBehaviour
     public int CurrentIndex { get; private set; } = -1;
     public DockingDemo Demo { get; private set; }
     public Canvas Ui { get; private set; }
+
+    int _selfTestFail;
+
+    // -selftest-back 用的断言；播放器里没有 NUnit，直接打日志 + 计数。
+    void Chk(bool ok, string what, string detail = "")
+    {
+        if (!ok) _selfTestFail++;
+        Debug.Log("SELFTEST " + (ok ? "PASS" : "FAIL") + " " + what
+                  + (string.IsNullOrEmpty(detail) ? "" : "   [" + detail + "]"));
+    }
     /// <summary>头显启动时先撑一台相机，让选关界面在 XR 里也看得见（进第一关就交棒给关卡相机）</summary>
     public Camera BootCam { get; private set; }
 
     readonly Dictionary<string, float> _best = new Dictionary<string, float>();
-    Text _titleText, _subText, _cardText, _footText, _toastText, _tipText;
+    Text _titleText, _subText, _cardText, _footText, _toastText, _tipText, _verText;
     float _tipUntil;
     GameObject _resultPanel;
     CanvasGroup _resultGroup;
@@ -88,6 +98,7 @@ public class GameApp : MonoBehaviour
         DebugFlags.ApplyClean();   // -clean 出图：隐藏自检面板与教学引导
         Debug.Log("BOOT step=done");
         if (HasArg("-autoshot")) { Debug.Log("AUTOSHOT boot start"); StartCoroutine(AutoShot()); }
+        if (HasArg("-selftest-back")) StartCoroutine(SelfTestBack());
     }
 
     // ---------------- 选关界面 ----------------
@@ -129,6 +140,13 @@ public class GameApp : MonoBehaviour
                                 new Color(0.44f, 0.52f, 0.64f), font);
         _footText.text = "按 1 – 4 选择关卡      ESC 回到这里";
 
+        // 右下角版本号：与脚注同一行（top 664 / 高 26），靠右对齐单独一块，
+        // 免得脚注文本变长时把它挤出屏幕。锚右上 → 任意宽高比都贴右边。
+        _verText = Make("Version", go.transform, new Vector2(1, 1), new Vector2(-92, -664),
+                        new Vector2(200, 26), 16, new Color(0.34f, 0.41f, 0.52f), font);
+        _verText.alignment = TextAnchor.MiddleRight;
+        _verText.text = AppVersion.Tag;
+
         // 右上角：不与左上分数面板、顶部标题、底部操作栏打架
         _toastText = Make("Toast", go.transform, new Vector2(1, 1), new Vector2(-40, -28),
                           new Vector2(520, 34), 19, new Color(0.55f, 0.95f, 0.70f), font);
@@ -149,6 +167,7 @@ public class GameApp : MonoBehaviour
         _selectReveal.Add(_subText.rectTransform, new Vector2(0f, -24f), 0.10f, 0.40f);
         _selectReveal.Add(_cardText.rectTransform, new Vector2(0f, -22f), 0.16f, 0.46f);
         _selectReveal.Add(_footText.rectTransform, new Vector2(0f, 18f), 0.30f, 0.40f);
+        _selectReveal.Add(_verText.rectTransform, new Vector2(0f, 10f), 0.34f, 0.40f);
 
         // 整屏转场黑幕：进关/回选关时从深色淡出
         var fgo = new GameObject("Fade");
@@ -204,8 +223,13 @@ public class GameApp : MonoBehaviour
 
         var bg = Ui.transform.Find("SelectBg");
         if (bg != null) bg.gameObject.SetActive(true);
-        foreach (var t in new[] { _titleText, _subText, _cardText, _footText })
+        foreach (var t in new[] { _titleText, _subText, _cardText, _footText, _verText })
             if (t != null) t.gameObject.SetActive(true);
+
+        // 关卡内的临时提示要一起收掉：它们不属于选关界面。
+        // 不收的话按 B 回来会看到"左键拖动=移动配体""准备好就按数字进关"叠在关卡列表上。
+        if (_toastText != null) { _toastText.text = ""; _toastUntil = 0f; }
+        if (_tipText != null) { _tipText.text = ""; _tipText.gameObject.SetActive(false); _tipUntil = 0f; }
 
         var sb = new System.Text.StringBuilder();
         for (int i = 0; i < DockingLevels.All.Length; i++)
@@ -248,7 +272,7 @@ public class GameApp : MonoBehaviour
 
         var bg = Ui.transform.Find("SelectBg");
         if (bg != null) bg.gameObject.SetActive(false);
-        foreach (var t in new[] { _titleText, _subText, _cardText, _footText })
+        foreach (var t in new[] { _titleText, _subText, _cardText, _footText, _verText })
             if (t != null) t.gameObject.SetActive(false);
 
         Debug.Log("STARTLEVEL begin " + lv.Id);
@@ -479,6 +503,54 @@ public class GameApp : MonoBehaviour
     {
         foreach (var x in System.Environment.GetCommandLineArgs()) if (x == a) return true;
         return false;
+    }
+
+    /// <summary>
+    /// 播放器级自测：进第 1 关 → 按 B 的等价路径 ShowSelect() → 再进关。
+    /// 每步截图 + 断言 UI 父链还活着，用来守住"按 B 全黑"那个回归。
+    /// 用法：UnityMolVR -selftest-back
+    /// </summary>
+    System.Collections.IEnumerator SelfTestBack()
+    {
+        _selfTestFail = 0;
+
+        yield return new WaitForSeconds(1.5f);
+        yield return new WaitForEndOfFrame();
+        ScreenCapture.CaptureScreenshot("/tmp/back_0_select.png");
+
+        StartLevel(0);
+        yield return new WaitForSeconds(2.5f);
+        yield return new WaitForEndOfFrame();
+        ScreenCapture.CaptureScreenshot("/tmp/back_1_level.png");
+        Chk(Demo != null, "进关成功", Demo != null ? Demo.Level.Id : "null");
+        Chk(Ui != null && Ui.gameObject.activeInHierarchy, "进关后 AppUI 父链仍激活");
+
+        // 走用户按 B 的那条路径
+        ShowSelect();
+        yield return new WaitForSeconds(1.2f);
+        yield return new WaitForEndOfFrame();
+        ScreenCapture.CaptureScreenshot("/tmp/back_2_select_again.png");
+
+        Chk(gameObject.activeInHierarchy, "按 B 后 HandDock 根物体仍激活（否则按键监听全没了）");
+        Chk(Ui != null && Ui.gameObject.activeInHierarchy, "按 B 后 AppUI 画布仍激活（否则整屏黑）");
+        var cards = Ui != null ? Ui.transform.Find("Cards") : null;
+        Chk(cards != null && cards.gameObject.activeInHierarchy, "按 B 后关卡列表可见");
+        var cg = cards != null ? cards.GetComponent<CanvasGroup>() : null;
+        Chk(cg == null || cg.alpha > 0.99f, "按 B 后关卡列表不透明",
+            cg != null ? cg.alpha.ToString("F2") : "no group");
+        Chk(Demo == null, "按 B 后关卡已清空");
+
+        // 再进一次，确认没有把状态弄坏
+        StartLevel(1);
+        yield return new WaitForSeconds(2.5f);
+        yield return new WaitForEndOfFrame();
+        ScreenCapture.CaptureScreenshot("/tmp/back_3_level2.png");
+        Chk(Demo != null && Demo.Level.Id == "EGFR", "按 B 后还能再进关",
+            Demo != null ? Demo.Level.Id : "null");
+
+        Debug.Log("SELFTEST RESULT " + (_selfTestFail == 0 ? "PASS" : "FAIL(" + _selfTestFail + ")"));
+        yield return new WaitForSeconds(0.5f);
+        Application.Quit();
     }
 
     System.Collections.IEnumerator AutoShot()

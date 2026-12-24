@@ -454,6 +454,18 @@ public class DockingDemo : MonoBehaviour
         _barText = bt;
         _hintDefault = bt.text;   // 常驻提示：临时提示过期后还原成它
 
+        // 底部栏右上角版本号：贴在 BarPanel 内部右上，不进换行文本，免得挤乱两行操作提示。
+        var verRt = NewRect("VerText", barPanel, new Vector2(1, 1), new Vector2(1, 1),
+                            new Vector2(-12, -6), new Vector2(120, 22), new Vector2(1, 1));
+        _verText = verRt.gameObject.AddComponent<Text>();
+        _verText.font = font; _verText.fontSize = 13;
+        _verText.color = new Color(0.40f, 0.48f, 0.60f);
+        _verText.alignment = TextAnchor.UpperRight;
+        _verText.horizontalOverflow = HorizontalWrapMode.Overflow;
+        _verText.verticalOverflow = VerticalWrapMode.Overflow;
+        _verText.raycastTarget = false;
+        _verText.text = AppVersion.Tag;
+
         // 左下角：教学关三步引导（其他关隐藏）
         var tut = NewRect("Tutorial", canvasGo.transform, new Vector2(0, 0), new Vector2(0, 0),
                           new Vector2(28, 78), new Vector2(452, 116), new Vector2(0, 0));
@@ -601,7 +613,7 @@ public class DockingDemo : MonoBehaviour
     volatile bool _autoDone;
     AutoDocker.Result _autoRes;
     bool _autoBusy;
-    Text _barText;
+    Text _barText, _verText;
     public GameApp App;
 
 

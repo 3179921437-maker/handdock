@@ -173,7 +173,9 @@ public class EnergyView : MonoBehaviour
     {
         if (Audio == null) return;
 
-        Audio.SetContact(ClashCount, PeakClash);
+        // 靠近音：只有按住配体时发声，音调随 RMSD 由低到高（越对越高频）。
+        // 没在操作时 active=false → 立即静音，不再有常驻底噪。
+        Audio.SetProximity(Controller.Rmsd, Controller.IsHolding, ClashCount, PeakClash);
 
         // 新纪录：第一次打分不算，之后每次明显改善才"叮"一下
         float best = Controller.BestScore;

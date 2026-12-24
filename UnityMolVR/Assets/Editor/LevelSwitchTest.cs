@@ -128,6 +128,35 @@ public static class LevelSwitchTest
         L.AppendLine("   第3关覆盖 = " + c3.ToString("F2") + "%");
         Check(c3 > 1.0f, "第3关画面有内容", c3.ToString("F2") + "%");
 
+        // ---- 回选关（用户按 B / ESC 的路径）----
+        // 这里曾经整屏全黑：RuntimeStats 挂在 HandDock 根物体上，它的 Update 把根物体
+        // reparent 到关卡相机下，换关时 Teardown 先 SetActive(false) 再 Destroy 旧相机，
+        // 于是 AppUI 的父链被一起关掉 —— 背景还在、文字全没、按键监听也没了。
+        app.ShowSelect();
+        L.AppendLine("-- 回选关后: roots=[" + Roots() + "] cams=" + Cameras() + " main=" + MainCamInfo());
+
+        bool uiAlive = app.Ui != null && app.Ui.gameObject.activeInHierarchy;
+        Check(uiAlive, "回选关后 AppUI 画布仍是激活的");
+
+        bool handDockAlive = app.gameObject.activeInHierarchy;
+        Check(handDockAlive, "回选关后 HandDock 根物体仍是激活的（否则 GameApp.Update 不再跑，按键全失效）");
+
+        var cards = app.Ui != null ? app.Ui.transform.Find("Cards") : null;
+        Check(cards != null && cards.gameObject.activeInHierarchy, "回选关后关卡列表可见");
+        var cg = cards != null ? cards.GetComponent<CanvasGroup>() : null;
+        Check(cg == null || cg.alpha > 0.99f, "回选关后关卡列表不透明",
+              cg != null ? cg.alpha.ToString("F2") : "no group");
+
+        Check(app.Demo == null, "回选关后关卡 Demo 已清空");
+
+        // 再进一次关，确认从选关界面出发仍然是通的（B 出去还能再进来）
+        app.StartLevel(0);
+        L.AppendLine("-- 回选关后再进第1关: cams=" + Cameras() + " main=" + MainCamInfo());
+        Check(app.Demo != null && app.Demo.Level.Id == "HIV-PR", "回选关后能再次进关");
+        float cAgain = Coverage(app.Demo, rt, "/tmp/lv_again.png");
+        L.AppendLine("   再进第1关覆盖 = " + cAgain.ToString("F2") + "%");
+        Check(cAgain > 1.0f, "回选关后再进关画面有内容", cAgain.ToString("F2") + "%");
+
         L.AppendLine("=== 判定 " + (_fail == 0 ? "PASS" : "FAIL(" + _fail + ")") + " ===");
         Debug.Log(L.ToString());
         Console.WriteLine(L.ToString());

@@ -44,9 +44,7 @@ public static class ShotUI
         if (RuntimeStats.I != null)
         {
             var st = RuntimeStats.I;
-            st.transform.SetParent(demo.Cam.transform, false);
-            st.transform.localPosition = RuntimeStats.PanelLocal;
-            st.transform.localRotation = Quaternion.identity;
+            st.PlaceInFront(demo.Cam);
             st.ForceRefresh();
             Debug.Log("SHOTUI stats=[" + st.name + "]");
         }

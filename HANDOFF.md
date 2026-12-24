@@ -1,6 +1,6 @@
 # 元宇宙课程大作业 —— VR 分子对接人机协同工具
 
-更新：2026-12-16 14:11 · DSH
+更新：2026-12-17 10:11 · DSH
 
 ## 目标
 开题已顺延到 **2027-01-05～07**（原 2026-12-10 取消），交付 **14 页 PPT**（按老师模板四段式：为什么做 / 做什么 /
@@ -20,8 +20,33 @@
       场景根物体，不在 `_demoRoot` 下，只 `Kill(_demoRoot)` 清不掉 → 累积多台相机、`Camera.main`
       一直指向第 1 关那台。修法：`ShowSelect()`/`StartLevel()` 前先 `Demo.Teardown()` 再销毁根物体。
       回归 `LevelSwitchTest` PASS（切 2/3 关后场景里恰好 1 相机/1 Protein/1 Ligand，画面覆盖率 46%+）
-- [x] 三平台包已按修复后代码重出（2026-12-16 14:06）：`HandDock.apk` 65.6 MB、
-      `HandDock-Windows.zip` 36.9 MB、`HandDock-macOS.zip` 46.1 MB，`errors=0`，无带序号副本
+- [x] **版本号定为 v0.1.0 并已贯穿全工程**（2026-12-17 10:11）：
+      `ProjectSettings.asset` 的 `bundleVersion: 0.1.0`、`productName: HandDock`（原来是 `UnityMolVR`，
+      所以 mac 包内可执行文件已从 `UnityMolVR` 变成 `HandDock`）。版本号唯一来源是
+      `Assets/Scripts/AppVersion.cs`（读 `Application.version`，不写第二份字面量），界面两处显示：
+      选关页右下角 + 关卡内底部栏右上角。三平台产物名自动带版本：`HandDock-v0.1.0.app` /
+      `Windows-v0.1.0/HandDock.exe` / `HandDock-v0.1.0.apk`。
+      实测：`CFBundleShortVersionString = 0.1.0`；跑起播放器截图确认两处都渲染出 `v0.1.0`；
+      `UiCheck` / `FlowTest` / `AnimTest` 全 PASS，`LevelSwitchTest` 32 项 PASS / 0 FAIL。
+- [x] 三平台包已按 v0.1.0 重出（2026-12-17 10:10）：`HandDock-v0.1.0.apk` 67.6 MB（64.5 MiB）、
+      `HandDock-v0.1.0-Windows.zip` 36.9 MB、`HandDock-v0.1.0-macOS.zip` 46.1 MB，全部 `errors=0`，
+      zip 内无 `__MACOSX/`、无带序号副本。三个包 + `HandDock.app` 链接都已同步到 `~/Desktop/`，
+      桌面上 12-16 的旧版三个包已删除。
+- [x] **FPS 调试面板默认关闭**（2026-12-16 16:01）：`RuntimeStats._visible` 改 false，桌面 F1 /
+      头显右手 B/Y 打开；`BuildCanvas()` 末尾按 `_visible` 设 `_canvas.enabled`。
+- [x] **按 B / ESC 回选关后整屏黑 + 按键全失效的真因已修**（2026-12-16 16:01，比上面那条更根本）：
+      `RuntimeStats.Update()` 里 `transform.SetParent(cam.transform)`，而该组件挂在 **HandDock 根物体**
+      上 → 整个 HandDock（含 `GameApp` 和 `AppUI` 选关画布）变成关卡相机的子物体；换关时
+      `DockingDemo.Teardown()` 先 `SetActive(false)` 再 `Destroy` 旧相机，AppUI 父链被一起关掉 →
+      背景还在、文字全没、`GameApp.Update` 不再跑（按键全失效）。修法：新增
+      `RuntimeStats.PlaceInFront(Camera)` 只摆世界位姿、**绝不 reparent**，`Update()` 每帧贴相机；
+      `Editor/StatsCheck.cs` 与 `Editor/ShotUI.cs` 里原先的 SetParent 三行同步改成 `PlaceInFront`。
+- [x] **回选关时残留关卡内提示已清**（2026-12-16 16:10）：`ShowSelect()` 只恢复标题/副标题/卡片/脚注，
+      没清 `_toastText` 与 `_tipText` → 按 B 回来会看到"左键拖动=移动配体""准备好就按数字进关"
+      叠在关卡列表上。现在 `ShowSelect()` 里把两者清空并置 0。
+- [x] **回归断言补齐**：`LevelSwitchTest` 新增「回选关」段（AppUI 激活、HandDock 根物体激活、
+      Cards 可见且 alpha>0.99、Demo==null、再进关仍通）；播放器级 `-selftest-back` 9 项全 PASS。
+      `FlowTest`/`UiCheck`/`AnimTest` 三个回归重跑仍全 PASS。
 
 ## 核心论证（PPT 的脊柱，别改坏）
 1. 机器两端都强：已知位点附近刚体精修 **位置 6/6 救回（0.5–6 Å）**；全盲搜索 **0/20**。
@@ -45,6 +70,7 @@
 
 ## 下一步
 见文末「下一步（按优先级）」。当前排第一的是：结果面板的 VR 可点按钮（现在只有键盘 R/N）。
+第二：把 `-selftest-back` 这类播放器级自测扩成一条覆盖"进关→判分→结果面板→N 下一关"的完整链路。
 
 ## 别踩的坑
 - **改 deck 只走 python-pptx 原地改，别用 `make_ppt.py` 重生成**（见下条）；备份链：
@@ -63,6 +89,10 @@
   在 `Cam.Render()` **之前**调一次。任何"像素 0.00%"先怀疑台架，别改产品代码。
 - `AddComponent` 不触发 `Awake`，要显式 `EnsureInit()`；batchmode 里 `LateUpdate` 不跑，
   HUD 要手动 `RefreshHud()`。
+- **`ScreenCapture.CaptureScreenshot` 必须在 `yield return new WaitForEndOfFrame()` 之后调**
+  （2026-12-16 踩到）：直接在协程里截，前三张图字节数完全相同（13555 B）且全黑，看起来像"按 B 黑屏"，
+  其实只是抓到了还没渲染的帧。加了 WaitForEndOfFrame 后同一份代码立刻出正常画面
+  （选关 4.4% / 3D 关 72.6%）。**"截图全黑"先怀疑抓帧时机，别先怀疑产品代码。**
 - **换关后"只剩 UI"的根因（2026-12-16 修）**：`DockingDemo.Build()` 创建的相机/灯/分子/画布都是
   **场景根物体**，而 `GameApp.StartLevel()` 原来只 `Kill(_demoRoot)`，清不掉它们。于是每进一关就
   多一台相机，`Camera.main` 返回最早那台（第 1 关的），新关的分子渲染在别处 → 画面全黑只剩 HUD。
@@ -74,8 +104,11 @@
 
 ## 文件地图
 - `UnityMolVR/` — Unity 工程（`Assets/Scripts/` 运行时、`Assets/Editor/` 离屏测试入口）
-- `UnityMolVR/Builds/` — 产物目录（不进 git）。**有效产物只有 3 个**：`HandDock.apk`、
-  `HandDock-Windows.zip`、`HandDock-macOS.zip`，加未压缩的 `Desktop/HandDock.app`、`Windows/`。
+- `UnityMolVR/Builds/` — 产物目录（不进 git）。**有效产物（v0.1.0）只有 4 个**：
+  `HandDock-v0.1.0.apk`、`HandDock-v0.1.0-Windows.zip`、`HandDock-v0.1.0-macOS.zip`，
+  加未压缩的 `Desktop/HandDock-v0.1.0.app`、`Windows-v0.1.0/`。
+  **产物名带版本号是从 v0.1.0 开始的**（三个 `Build*.cs` 都读 `AppVersion.Tag`），
+  所以每次升版本出包后 `Builds/` 根下会多一组新名字的文件，旧的那组要手动删掉。
   历史版本在 `Builds/_archive/`（可整目录删）。目录说明见 `Builds/README.md`。
 - `results/unity-loop-experiments.md` — 全部实测数据（PPT 数据源）
 - `template.pptx` — 老师的开题模板
@@ -157,7 +190,15 @@
 - 新增 `Assets/Editor/BuildDesktop.cs`（出 macOS 播放器，17 秒）。**用途未达成**：见坑。
 
 ### 别踩的坑（新增）
-- **桌面 player 在本机起不来第一帧**：`Builds/Desktop/HandDock.app/Contents/MacOS/UnityMolVR` 启动后 stdout 只输出到 `memorysetup-*` 就停住，既不打 `GAMEAPP Boot()` 也不退出（等 25 s 无窗口内容）。`open` 和直接执行都试过。APK 与 Editor 内跑同一场景正常，所以怀疑是本机播放器/图形初始化问题，**未定位**。下次别再用桌面 player 做验证，改用 Editor 内 `-executeMethod` + 手动 `ForceRefresh()`（StatsCheck 就是这么验的）。
+- ~~**桌面 player 在本机起不来第一帧**~~ —— **2026-12-17 已推翻，这条旧结论是错的**。
+  当时看到的现象（stdout 只到 `memorysetup-*`、没有 `GAMEAPP Boot()`）是**真的**，但结论错了：
+  播放器**一直在正常跑**，只是它把 `Debug.Log` 写到 `~/Library/Logs/<公司名>/<产品名>/Player.log`，
+  不写 stdout。今天用同一条命令 `./Builds/Desktop/HandDock-v0.1.0.app/Contents/MacOS/HandDock
+  -autoshot -screen-width 1280 -screen-height 720 -screen-fullscreen 0` 在 **25 秒内**
+  正常产出 `/tmp/player_select.png`（116 KB）与 `/tmp/player_level1.png`（1.3 MB），
+  两张图都读得出完整界面。**桌面播放器是本机最可靠的"真机视角"验证手段，别再绕开它。**
+  判定"起来了没有"要看**截图文件是否生成**，不要看 stdout（它永远是空的）。
+  配套：`-autoshot` 流程是 2 s 截选关 → 进第 1 关 → 3 s 截关卡 → 1.5 s 自动退出，全程 ~7 s。
 - `Cam.aspect` 在 editmode 截图前取到的是 640/480=1.333，而 RT 是 1280×720=1.778，用 `Cam.aspect` 算视野角会有偏差；要算真实角度就按 targetTexture 的宽高。
 - ProfilerRecorder 的 marker 名字随版本变，必须容错回退，别硬编码一个。
 
@@ -582,3 +623,114 @@ https://github.com/settings/tokens 删掉**。SSH 已接管推送，删掉不影
 每个角色列出仓库内可查的交付物；另有工作量分布、协作接口、决策规则、
 以及「AI 协作层」子表（AI 负责写出来，人负责判断对不对）。
 **成员名是占位符 `成员 A/B/C/D`**，组内协商后直接替换即可，不影响其他内容。
+
+## 2026-12-17 10:11 追加：版本号 v0.1.0（已交付）
+
+用户一句话需求：「提一嘴，现在版本我要命名为v0.1.0」。已全工程落地并重出三平台包。
+
+### 改了什么（文件级）
+- `UnityMolVR/ProjectSettings/ProjectSettings.asset`
+  - L144 `bundleVersion: 1.0` → **`0.1.0`**
+  - L16 `productName: UnityMolVR` → **`HandDock`**（mac 包内可执行文件名随之从 `UnityMolVR` 变成 `HandDock`，
+    旧 HANDOFF 里所有 `Contents/MacOS/UnityMolVR` 的路径都已失效）
+  - `AndroidBundleVersionCode: 1` 未动（Android 内部版本号与展示版本号是两回事，别混）
+- 新增 `UnityMolVR/Assets/Scripts/AppVersion.cs`
+  ```csharp
+  public static string Number => string.IsNullOrEmpty(Application.version) ? "0.0.0" : Application.version;
+  public static string Tag => "v" + Number;
+  ```
+  **版本号唯一来源**：读 `Application.version`（= ProjectSettings 的 bundleVersion），
+  不在代码里再写一份字面量——写两份迟早对不上，界面要显示包真正带的那个号。
+- `UnityMolVR/Assets/Scripts/GameApp.cs`：选关页右下角版本号
+  - 字段 `Text _verText`（L43）
+  - L145 `Make("Version", go.transform, new Vector2(1,1), new Vector2(-92,-664), new Vector2(200,26), 16, ...)`，
+    锚右上 + `MiddleRight` + `AppVersion.Tag`
+  - L170 加入场动画 `_selectReveal.Add(_verText.rectTransform, new Vector2(0f,10f), 0.34f, 0.40f)`
+  - L226 / L275 ShowSelect / StartLevel 的显隐数组都带上 `_verText`
+  - 脚注 `Foot` 文本**没有**拼版本号（拼进去会被长文本挤走，单独一块更稳）
+- `UnityMolVR/Assets/Scripts/DockingDemo.cs`：关卡内 HUD 底部栏右上角
+  - 字段 `Text _barText, _verText;`（L616）
+  - L459 `var verRt = NewRect("VerText", barPanel, new Vector2(1,1), new Vector2(1,1), new Vector2(-12,-6), new Vector2(120,22), new Vector2(1,1));`
+    再 `_verText = verRt.gameObject.AddComponent<Text>()`；字号 13 / `UpperRight` / 色 `(0.40,0.48,0.60)`。
+    **坑：`NewRect` 返回 `RectTransform` 不是 `GameObject`**，不能把 `NewRect(...).gameObject.AddComponent<Text>()`
+    直接当表达式赋给 `Text` 字段（类型对不上），要先取 `verRt` 再 AddComponent。
+- 三个出包脚本产物名带版本：
+  - `BuildDesktop.cs` → `Builds/Desktop/HandDock-<Tag>.app`
+  - `BuildWindows.cs` → 目录 `Builds/Windows-<Tag>/`，**exe 名必须固定 `HandDock.exe`**
+    （改 exe 名会让 Unity 生成的 `HandDock_Data/` 目录名对不上，包就打不开）
+  - `BuildApk.cs` → `Builds/HandDock-<Tag>.apk`
+- `README.md` L22 / L33 / L105-107 的产物路径同步成带版本号的名字。
+
+### 验证（全部实测，别信推断）
+- 编译 `error CS` = 0；仅 2 条**原有** warning：`Assets/Editor/BasinTest.cs(83,13): warning CS0219`
+- `UiCheck` → `RESULT ui=PASS`；日志里能读到
+  `Version 262,-274 200x26 prefH=23 「v0.1.0」`、`VerText 392,-374 120x22 prefH=17 「v0.1.0」`，
+  无「!重叠 / 出界 / 溢出」
+- `FlowTest` → `RESULT flow=PASS`；`AnimTest` → `RESULT anim=PASS`；`LevelSwitchTest` → **32 PASS / 0 FAIL**
+- `BuildDesktop.Run` → `DESKTOP result=Succeeded bytes=110770222 errors=0`；
+  `defaults read .../Info.plist CFBundleShortVersionString` = **`0.1.0`**（版本号确实写进包）
+- `BuildWindows.Run` → `WINDOWS result=Succeeded bytes=88305688 errors=0`
+- `BuildApk.Run` → `BUILD result=Succeeded bytes=459195153 errors=0 warnings=6`，
+  `Builds/HandDock-v0.1.0.apk` = **67,554,819 B**
+- **播放器实跑截图**（`-autoshot`，25 s 内出图）：选关页与关卡内 HUD 都渲染出 `v0.1.0`，
+  用 modlens 读图确认（选关页右下角 `v0.1.0`、关卡内底部栏右上 `v0.1.0`），无重叠。
+
+### 交付物（`~/Desktop/`）
+- `HandDock-v0.1.0-macOS.zip` 46.1 MB（解压顶层是 `HandDock-v0.1.0.app`）
+- `HandDock-v0.1.0-Windows.zip` 36.9 MB（解压顶层是 `HandDock.exe` + `HandDock_Data/` + …，**无 `__MACOSX/`**）
+- `HandDock-v0.1.0.apk` 67.6 MB
+- `HandDock.app` 符号链接 → `Builds/Desktop/HandDock-v0.1.0.app`
+- 12-16 的旧版三个包已删；断链的 `HandDock 2.app` 已删。
+
+### 下次升版本要做的事（照做即可）
+1. 改 `ProjectSettings.asset` 的 `bundleVersion`（**只改这一处**，界面/产物名自动跟着变）
+2. 跑 `./run_tests.sh` 或至少 `UiCheck` + `FlowTest`
+3. 三条 `Build*.Run` 出包 → `Builds/` 根下会多一组新版本名文件 → **手动删掉旧的那组**
+4. `ditto -c -k --keepParent` 打 macOS zip、`zip -qrX` 打 Windows zip（**别用 `ditto --sequesterRsrc`**）
+5. 同步 `~/Desktop/`，删旧包
+
+---
+
+## 2026-12-23 20:00 追加：开题后新方向 —— EGFR 宏观→微观线的**数据核查**（未改工程）
+
+开题点评：老师说内容太浅、前景不明、面向群体不清，并问「蛋白质模型是真的吗，有真实数据来源吗」。
+讨论后拟的线：**人体 → 肺 → 肺癌细胞 → EGFR → ATP 口袋 → 1M17 / erlotinib**。
+用户 m22578：「认可，但是你先确认下所有数据是否真实齐全，不然我们可做不了，不能自己瞎扯淡」。
+→ 本轮只做核查。完整表在 **`results/data-audit-egfr-2026-12-23.md`**，要点：
+
+- **四份 PDB 与 RCSB 现场下载逐字节相同**（sha256 SAME）：1M17 / 1HVR / 6LU7 / 6VXX。
+- **1M17**：X-ray 2.60 Å，2002-09-04 发布；PMID 12196540；EGFR kinase domain **residues 671–998**，
+  Homo sapiens / P00533，**无 mutation 字段（WT，不是 L858R/19del）**；配体 **AQ4**，C22H23N3O4，
+  HETSYN 行写 **ERLOTINIB**；AQ4 29 个重原子，链 A 999。
+- **ATP 口袋有坐标证据**：AQ4 与蛋白 ≤4.5Å 接触残基 17 个（PRO770 3.11, ASP831 3.11, GLN767 3.15,
+  GLY772 3.24, ALA719 3.31, LEU768 3.50, THR766 3.53, LYS721 3.70, **MET769 3.78**, GLU738 3.81,
+  PHE771 3.84, LEU694 4.04, THR830 4.18, VAL702 4.19, LEU764 4.22, LEU820 4.42, ILE765 4.45）。
+- **FDA 标签（openFDA）**：erlotinib 用于 EGFR exon19 缺失 / exon21 L858R 的 metastatic NSCLC；
+  MOA 写 EGFR 在 normal 和 cancer cells 表面都有表达，erlotinib 可逆抑制 EGFR kinase 活性。
+- **人体/肺（真数据）**：Z-Anatomy `LluisV/Z-Anatomy` PC-Version，**CC BY-SA 4.0**，
+  tree 有 `@Human Body.prefab`、Skin 层、Lung 材料/描述、`Resources/Models/FBX/VisceralSystem100.fbx`；
+  已下载 VisceralSystem100.fbx（18,401,708B，strings 含 Left/Right lung、肺段、segmental bronchus）
+  和 Regions of human body100.fbx（4,433,260B）。备选 **BodyParts3D 是 CC BY 4.0（2025-02-25 改）**：
+  左右肺 FMA7309→BP9359 / FMA7310→BP9417 等。
+- **HPA** EGFR lung cancer 页 HTTP 200，HPA 是 CC BY 4.0（真实病人 IHC 2D 图，不是 3D 模型）。
+- **缺口（必须直说）**：没有权威 3D「肺癌细胞」数据集；1M17 没有全长受体/膜、也不是突变态。
+  → 不能说「每一层都是真实数据」。可说的是「器官=真实解剖数据，分子=真实 PDB 结构+真实药；
+  细胞/膜只是示意」。
+- 未改任何代码；下一步等用户拍板是否接受示意层，再决定是否把 Z-Anatomy 肺 FBX 导入 Unity。
+
+### 2026-12-23 20:22 追加：用户提出"研发模式 branch"设想（未定案）
+
+用户："保留原有的教学路线，看看有没有机会做出 branch，能帮助研发未知的新的东西"。
+讨论稿（未落地）：把"有答案的教学题"变成 ①**盲测模式**（held-out 共晶、隐藏 RMSD/提示、随机起始 pose，
+只给分数/能量分解；记录并导出轨迹）— 回答"人+打分能否补上 Vina 盲搜 0/20 的区间"；
+②**研究台**（任意 PDB+配体，无答案，导出 pose 假设给离线 Vina/湿实验复核）。
+硬话：刚体/无溶剂/无质子化/经验打分 → 只能叫"位姿假设生成器"，不能叫"发现新药"。
+下一步待用户选：先做盲测 benchmark（推荐，能坐实）还是研究台。
+
+### 2026-12-23 20:25 定案：研发模式**不做**，只当"可拓展前景 / 科研接口"
+
+用户原话："保留这个科研'接口'，主要还是做原来的路线，但是这个可以当作'可拓展'的前景"。
+→ **主线仍是四关教学路线**；"盲测模式 / 研究台" 降级成文档里的展望，不写代码。
+已改：`README.md` 新增「可拓展前景：科研接口（v0.1 不做）」一节；`PRD.md` 第三个迭代（规划）加了一条。
+对外口径：同一套打分/能量分解/精修"可扩展"到盲测与研究台；**v0.1 不实现、不宣称能研发新药**。
+老方向（EGFR 宏观→微观）的数据核查结论仍在 `results/data-audit-egfr-2026-12-23.md`，也**未动工**。
