@@ -685,9 +685,12 @@ https://github.com/settings/tokens 删掉**。SSH 已接管推送，删掉不影
 ### 下次升版本要做的事（照做即可）
 1. 改 `ProjectSettings.asset` 的 `bundleVersion`（**只改这一处**，界面/产物名自动跟着变）
 2. 跑 `./run_tests.sh` 或至少 `UiCheck` + `FlowTest`
-3. 三条 `Build*.Run` 出包 → `Builds/` 根下会多一组新版本名文件 → **手动删掉旧的那组**
+3. 三条 `Build*.Run` 出包 → `Builds/` 根下会多一组新版本名文件 → 旧的已归档就不必删（未归档的先归档）
 4. `ditto -c -k --keepParent` 打 macOS zip、`zip -qrX` 打 Windows zip（**别用 `ditto --sequesterRsrc`**）
-5. 同步 `~/Desktop/`，删旧包。**桌面快捷方式名必须带版本号**：`~/Desktop/HandDock-v<版本>.app`（例：`HandDock-v0.2.0.app`）；不要用 `HandDock.app`，否则 Finder 重名会生成 `HandDock 2.app`，用户分不清哪个是哪个（2026-12-24 用户明确要求：「保留也是可以的，但是要明确版本」）
+5. 同步 `~/Desktop/`。**桌面快捷方式名必须带版本号**：`~/Desktop/HandDock-v<版本>.app`（例：`HandDock-v0.2.0.app`）；不要用 `HandDock.app`，否则 Finder 重名会生成 `HandDock 2.app`，用户分不清哪个是哪个（2026-12-24 用户明确要求：「保留也是可以的，但是要明确版本」）
+6. **归档**（2026-12-24 用户要求「版本迭代记得存档，以便后续回顾以及万一需要回退也方便」）：
+   `git tag vX.Y.Z` 后跑 `tools/archive_release.sh vX.Y.Z` → 写 `releases/vX.Y.Z/RELEASE.md` → 在 `releases/README.md` 版本一览加一行。
+   详见 `releases/README.md`。
 
 ---
 
@@ -758,3 +761,15 @@ https://github.com/settings/tokens 删掉**。SSH 已接管推送，删掉不影
 用户：「下周我会直接把 vr 设备借来全天可使用，现在你就先保留 vr 路线，要有替代方案可以先做……」
 → **VR 路线保留，头显专属的三项（实机验证 / 手柄射线点结果面板按钮 / 真正手抓+震动）等下周设备到了再做，不盲写**。
 先做了不依赖头显的一件：`docs/头显验收清单.md`（adb 安装/启动的 PICO 坑、10 项勾选表、四关 FPS 记录表、已知没做的三件事）。
+
+### 2026-12-24 18:05 追加：版本存档（可回顾 / 可回退）
+
+用户：「版本迭代记得存档，以便后续回顾以及万一需要回退也方便」。
+
+- 新建 **`releases/README.md`**：版本一览表 + 回退方法（源码 worktree / 二进制 / PlayerPrefs 不清）+ 发版存档 SOP。
+- `releases/v0.2.0/`、`releases/v0.1.0/`：三平台产物（**硬链接**到 `UnityMolVR/Builds/`，不占双份）+ `SHA256SUMS` + `RELEASE.md`（tag/commit/日期/大小/回归证据/已知未验）。
+- 脚本 **`tools/archive_release.sh vX.Y.Z`**：校验 tag 存在 → 硬链接产物 → `shasum -a 256`。
+  二进制被根 `.gitignore` 的 `*.zip *.apk *.app/` 忽略，`RELEASE.md` / `SHA256SUMS` / README 进 git。
+- 回退：源码 `git worktree add ../handdock-vX.Y.Z vX.Y.Z`（或 `git switch --detach vX.Y.Z`）；二进制直接用 `releases/vX.Y.Z/`。
+- `v0.1` 只有源码 tag（`b075437`），无二进制快照；更早未编号构建在 `UnityMolVR/Builds/_archive/`。
+- 桌面快捷方式改名 `HandDock-v0.2.0.app`（带版本号），旧的无版本 `HandDock.app` 不再用。

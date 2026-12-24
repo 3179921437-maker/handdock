@@ -244,6 +244,7 @@ HUD 上的分数是 AutoDock Vina 近似打分函数的**相对值**，不是实
 ### 流程与监管
 
 需求关口、回归门禁、发布记录、AI 协作规则见 `GOVERNANCE.md`；版本变化见 `CHANGELOG.md`；
+**每个已交付版本的存档（二进制 + 校验 + 回退方式）见 `releases/README.md`**；
 每个数字的出处与核查表见 `results/data-audit-*.md`。
 
 ---
@@ -257,6 +258,7 @@ HUD 上的分数是 AutoDock Vina 近似打分函数的**相对值**，不是实
 | 开发到哪了、踩过什么坑 | `HANDOFF.md` |
 | 监管 / 评审 / 合规边界（G0–G4、学习档案） | `GOVERNANCE.md` |
 | 版本变化 | `CHANGELOG.md` |
+| 版本存档 / 回退旧版 | `releases/README.md` |
 | 怎么玩 | `docs/使用说明.md` |
 | 实测数据 | `results/` |
 | 开题汇报材料 | `build/开题汇报-HandDock.pptx` + `build/开题汇报讲稿.md` |
