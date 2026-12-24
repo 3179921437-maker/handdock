@@ -1,6 +1,6 @@
 # HandDock v0.3.0 — 2026-12-24
 
-- **tag**：`v0.3.0`（commit `__COMMIT__`）
+- **tag**：`v0.3.0`（commit `d982091`）
 - **主题**：**尺度之旅** —— 从器官到分子（人体 → 肺 → 细胞 → 膜上 EGFR → ATP 口袋 → 1M17）
 - **版本号来源**：`UnityMolVR/ProjectSettings/ProjectSettings.asset` 的 `bundleVersion: 0.3.0`
 
