@@ -1,0 +1,69 @@
+# CHANGELOG — HandDock
+
+本文件记录**对外交付的版本**。每个版本必须能对上：git tag、三平台产物、`Logs/regress/` 的回归记录。
+写法参考 Keep a Changelog；版本号以 `UnityMolVR/ProjectSettings/ProjectSettings.asset` 的
+`bundleVersion` 为唯一来源（界面上的 `vX.Y.Z` 由 `AppVersion` 读取 `Application.version`）。
+
+---
+
+## v0.2.0 — 2026-12-24
+
+主题：**看得见的证据 + 看得见的学习过程**（选关任务板 / 关键接触 / 学习档案·监管台）。
+
+### Added
+
+- **选关页「任务板」重做**（`Assets/Scripts/SelectBoard.cs` + `GameApp.cs`）
+  四张卡（2×2）每张给：大序号、关卡名、难度色条、原子数、配体、达标线、一句任务简介、
+  历次最佳 RMSD 与「按 N 进入」。右上 `TASK BOARD · 4 LEVELS`。
+- **关键接触可视化**（`Assets/Scripts/InteractionView.cs` + `DockingDemo.cs` + `VinaScoring.cs`）
+  - 氢键：青色虚线（两端各留 0.12 Å，每根 8 颗光点）；≤3.5 Å 且 Vina 氢键项 < −0.05 kcal/mol 才算。
+  - 右上角「关键接触」面板：氢键 / 疏水 / 冲突计数 + 前 3 个氢键残基（如 `ASP25.A`）。
+  - `H` 开/关；`DockingDemo.InteractionSummary`、`InteractionResidues` 供 HUD / 自检读取。
+  - 只读数、不改分（`InteractionTest` 断言开关前后分数完全一致）。
+- **学习档案 · 监管台**（`Assets/Scripts/LearningReport.cs` + `GameApp.cs`）
+  - 选关页按 `T` 打开；四行看「状态（未开始 / 练习中 / 已达标 ✓）· 提交次数 · 最好 RMSD ·
+    最近 RMSD · 达标线」；顶部汇总「已达标 n/4 · 总提交 n · 总体最佳 x.xx Å」。
+  - 每次 `Enter` 判分后落库：`handdock.att.<id>`（次数）、`handdock.last.<id>`（最近 RMSD）；
+    最好成绩沿用 `handdock.best.<id>`。全部只存本机 `PlayerPrefs`，不联网、不上传。
+  - `X` 两次确认清空全部学习记录（第一次只提示，4 秒内再按才清）。
+  - 面板打开时 `T` / `ESC` 关闭，其它热键被吃掉，不会误进关。
+- **监管与合规文档**：`GOVERNANCE.md`（L1 产品内监管 / L2 流程门禁 / L3 合规与红线）、
+  `results/data-audit-egfr-2026-12-23.md`（EGFR 线数据核查）。
+- 新增回归：`SelectScreenTest`、`InteractionTest`、`LearningReportTest`；统一入口 `run_tests.sh`。
+
+### Changed
+
+- `bundleVersion` **0.1.0 → 0.2.0**；产物名自动带版本：
+  `HandDock-v0.2.0.app`、`Windows-v0.2.0/HandDock.exe`、`HandDock-v0.2.0.apk`。
+- `README.md`：怎么玩表加 `H` / `T`；补任务板、关键接触、学习档案说明。
+- `PRD.md`：功能范围升到 v0.2（F11–F13）；第二迭代勾掉已交付项。
+- `VinaScoring.cs`：把 `IsHydrophobic / IsAcceptor / IsDonor` 三个判定公开给交互层用（逻辑未改）。
+
+### Tests
+
+- 核心回归 **19/19 PASS**（新增 3 项，旧 16 项全绿），命令：`cd UnityMolVR && ./run_tests.sh`。
+- 详情见 `UnityMolVR/Logs/regress/` 下本次的 `regress-<时间戳>.txt`。
+- `ShotReport` 截图 `/tmp/ui_report.png`：modlens 复核四行文案/数值/列对齐正常，无重叠、无溢出。
+- 三平台构建：macOS / Windows / Android `errors=0`，字节数见 `GOVERNANCE.md` §3 的一行记录。
+
+---
+
+## v0.1.0 — 2026-12-17
+
+主题：**第一份可交付的三平台版本**。
+
+- 版本号落地：`AppVersion` 读 `Application.version`；选关页与关卡内两处显示 `v0.1.0`。
+- 三平台出包：`HandDock-v0.1.0.app`（110.8 MB）/ `HandDock-v0.1.0-Windows.zip`（36.9 MB）/
+  `HandDock-v0.1.0.apk`（67.6 MB）。
+- 界面反馈修复（能量音、相机 clear flags、`RuntimeStats.PlaceInFront` 不再 reparent）。
+- 数据审计：四份 PDB 与 RCSB sha256 一致；`results/data-audit-egfr-2026-12-23.md` 另记。
+- 定位：保留「科研接口」为可拓展前景（v0.1 不实现）。
+- 核心回归 16/16 PASS。
+
+---
+
+## v0.1 — 2026-12-15
+
+- GitHub 仓库上线：<https://github.com/3179921437-maker/handdock>
+- 首个可玩原型：四关对接（1HVR / 1M17 / 6LU7 / 6VXX）、Vina 打分复现、能量分解、
+  精修、动画层、三步引导、自对接评估；三平台构建脚本。

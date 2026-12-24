@@ -12,7 +12,12 @@ public static class BuildApk
         // ② 更严重时会 ld.lld 报几十个 duplicate symbol（同一份 Assembly-CSharp 被编两遍），
         //   打包直接失败。只删 Temp/il2cppOutput 不够，得连 Library/il2cppBuildCache 一起删；
         //   若删完还报 duplicate symbol，再删 Library/Bee（代价是一次 ~2 分钟全量重建）。
-        foreach (var d in new[] { "Temp/il2cppOutput", "Temp/gradleOut", "Temp/StagingArea", "Library/il2cppBuildCache" })
+        // ③ 2026-12-24 追查：Library/Bee/Android/Prj/IL2CPP/Gradle 也会累积重复文件
+        //   （实测 1.6 GB / 465 个 "xxx 2.so"），而且这些重复文件是 compressed,dataless
+        //   （iCloud 同步），Gradle 读其中一个就卡死在 FileInputStream.readBytes（13 分钟不动）。
+        //   所以整个 Gradle 暂存目录也一起删，Unity 下次构建会重新生成。
+        foreach (var d in new[] { "Temp/il2cppOutput", "Temp/gradleOut", "Temp/StagingArea", "Library/il2cppBuildCache",
+                                  "Library/Bee/Android/Prj/IL2CPP/Gradle" })
             if (System.IO.Directory.Exists(d)) System.IO.Directory.Delete(d, true);
         var outApk = "Builds/HandDock-" + AppVersion.Tag + ".apk";
         var scenes = new[] { "Assets/Scenes/HandDock.unity" };

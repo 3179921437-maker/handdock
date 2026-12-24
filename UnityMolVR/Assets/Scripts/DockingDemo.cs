@@ -47,6 +47,10 @@ public class DockingDemo : MonoBehaviour
     public string FieldLog { get; private set; }
     public GlowPoints Ghost { get; private set; }
     public bool GhostOn { get; private set; }
+    // ---- v0.2.0 关键接触（氢键虚线 + 数字面板，H 开关）----
+    public GlowPoints InteractionDots { get; private set; }
+    public InteractionView Interactions { get; private set; }
+    public bool InteractionsOn { get; private set; }
     Text _verdictText;
     UnityEngine.Rendering.CommandBuffer _cb;
     public Canvas Ui { get; private set; }
@@ -90,6 +94,11 @@ public class DockingDemo : MonoBehaviour
     Text _scoreText, _bestText, _rmsdText, _hintText;
     Text _titleText, _briefText;
     Text[] _termTexts;
+    Text _interactCountText, _interactSubText;
+    Text[] _interactResTexts;
+    /// <summary>右上角关键接触面板的数字 + 残基因（测试 / 截图文字用）</summary>
+    public string InteractionSummary { get; private set; }
+    public string InteractionResidues { get; private set; }
 
     // ---- 教学关的分步提示（只对第 1 关开启）----
     public bool Tutorial;
@@ -255,6 +264,12 @@ public class DockingDemo : MonoBehaviour
         // ---------- 晶体构象幽灵（对齐参考，按 G 开关）----------
         Ghost = Own(new GameObject("GhostPose")).AddComponent<GlowPoints>();
         Ghost.Clear();   // 位置在 ToggleGhost() 里按需填
+
+        // ---------- 关键接触（氢键光点；H 开关）----------
+        InteractionDots = Own(new GameObject("InteractionDots")).AddComponent<GlowPoints>();
+        InteractionDots.Clear();
+        Interactions = new InteractionView { Enabled = true };
+        InteractionsOn = true;
 
         // ---------- 渲染回路 ----------
         // 分子不是真正的 Renderer，必须挂一条常驻 CommandBuffer；
@@ -450,7 +465,7 @@ public class DockingDemo : MonoBehaviour
         bt.verticalOverflow = VerticalWrapMode.Overflow;
         bt.lineSpacing = 1.1f;
         bt.text = "左键平移 · Shift 转配体 · 右键转视角 · 滚轮推拉 · Ctrl 缩放\n"
-                + "SPACE 精修 · K 试摆 · G 答案 · ENTER 判分 · R 重置 · C 视角 · N 下关 · ESC 选关";
+                + "SPACE 精修 · K 试摆 · G 答案 · ENTER 判分 · R 重置 · C 视角 · N 下关 · ESC 选关 · H 接触";
         _barText = bt;
         _hintDefault = bt.text;   // 常驻提示：临时提示过期后还原成它
 
@@ -483,6 +498,30 @@ public class DockingDemo : MonoBehaviour
             _tutTexts[i].text = tutLines[i];
         }
 
+        // 右上：关键接触（氢键虚线的数字 + 最强残基）——落在标题/简报下方、右侧空白区
+        var intPanel = NewRect("ContactPanel", canvasGo.transform, new Vector2(1, 1), new Vector2(1, 1),
+                               new Vector2(-24, -132), new Vector2(320, 168), new Vector2(1, 1));
+        var ibg = intPanel.gameObject.AddComponent<Image>();
+        ibg.color = new Color(0.055f, 0.075f, 0.105f, 0.80f);
+        AddCorner(intPanel.gameObject);
+
+        var ihead = NewText("ContactHead", intPanel, new Vector2(18, -12), new Vector2(284, 24), 16,
+                            new Color(0.50f, 0.66f, 0.80f), font);
+        ihead.text = "关键接触 · H 开关";
+
+        _interactCountText = NewText("ContactCount", intPanel, new Vector2(18, -40),
+                                     new Vector2(284, 30), 19, new Color(0.82f, 0.92f, 1f), font);
+        _interactCountText.text = "氢键 — · 疏水 — · 冲突 —";
+
+        _interactSubText = NewText("ContactSub", intPanel, new Vector2(18, -72), new Vector2(284, 22), 14,
+                                   new Color(0.42f, 0.52f, 0.66f), font);
+        _interactSubText.text = "氢键贡献（kcal/mol）";
+
+        _interactResTexts = new Text[3];
+        for (int i = 0; i < 3; i++)
+            _interactResTexts[i] = NewText("ContactRes" + i, intPanel, new Vector2(18, -96 - i * 24),
+                                           new Vector2(284, 22), 16, new Color(0.55f, 0.90f, 0.95f), font);
+
         // 顶部：关卡标题 / 任务说明
         // 横向拉伸：左右各留 100，任意宽高比都不会被裁
         _titleText = NewStretchText("LevelTitle", canvasGo.transform, -26, 38, 26,
@@ -502,6 +541,7 @@ public class DockingDemo : MonoBehaviour
         _hudReveal = UiReveal.Attach(canvasGo);
         _hudReveal.Add(panel, new Vector2(-36f, 0f), 0.02f, 0.34f);
         _hudReveal.Add(termPanel, new Vector2(-36f, 0f), 0.12f, 0.36f);
+        _hudReveal.Add(intPanel, new Vector2(36f, 0f), 0.10f, 0.36f);
         _hudReveal.Add((RectTransform)_titleText.transform.parent, new Vector2(0f, -18f), 0.00f, 0.34f);
         _hudReveal.Add((RectTransform)_briefText.transform.parent, new Vector2(0f, -18f), 0.06f, 0.34f);
         _hudReveal.Add(bar, new Vector2(0f, 24f), 0.18f, 0.36f);
@@ -737,6 +777,37 @@ public class DockingDemo : MonoBehaviour
         if (Input.GetKeyDown(KeyCode.K)) StartAutoDock();
         if (Input.GetKeyDown(KeyCode.Return) || Input.GetKeyDown(KeyCode.KeypadEnter)) Submit();
         if (Input.GetKeyDown(KeyCode.B)) { var gb = App != null ? App : GameApp.Get(); if (gb != null) gb.ShowSelect(); }
+        if (Input.GetKeyDown(KeyCode.H)) ToggleInteractions();
+    }
+
+    /// <summary>H：开关关键接触（氢键光点 + 右上角数字）。不改变打分。</summary>
+    public void ToggleInteractions() { SetInteractions(!InteractionsOn); }
+
+    public void SetInteractions(bool on)
+    {
+        InteractionsOn = on;
+        if (Interactions != null) Interactions.Enabled = on;
+        RefreshInteractions();
+        RefreshHud();
+    }
+
+    /// <summary>
+    /// 按当前位姿重算氢键 / 疏水 / 冲突，并把最强氢键写进 InteractionDots。
+    /// 每帧 EncodeFrame 与 RefreshHud 都会调（测试里手动 RefreshHud 也能直接看到新数字）。
+    /// </summary>
+    public void RefreshInteractions()
+    {
+        if (Interactions == null || Controller == null || ProteinMol == null) return;
+        Interactions.Enabled = InteractionsOn;
+        Interactions.Refresh(Controller.CurrentPositions, Controller.LigandTypes3, ProteinMol.Atoms,
+                             Controller.AtomContrib,
+                             Energy != null ? Energy.ClashThreshold : 1f,
+                             LigandAtomScale * 1.15f, ProteinAtomScale);
+        if (InteractionDots == null) return;
+        if (Interactions.Dots.Count > 0)
+            InteractionDots.SetData(Interactions.Dots, Interactions.DotSizes, Interactions.DotColors);
+        else
+            InteractionDots.Clear();
     }
 
 
@@ -990,12 +1061,14 @@ public class DockingDemo : MonoBehaviour
     public void EncodeFrame()
     {
         if (_cb == null || Protein == null || Ligand == null) return;
+        RefreshInteractions();
         _cb.Clear();
         Protein.AppendTo(_cb);
         Ligand.AppendTo(_cb);
         if (Sparks != null) Sparks.AppendTo(_cb);
         if (FieldPoints != null) FieldPoints.AppendTo(_cb);
         if ((GhostOn || _ghostAlpha > 0.001f) && Ghost != null) Ghost.AppendTo(_cb);
+        if (InteractionDots != null) InteractionDots.AppendTo(_cb);
     }
 
     /// <summary>
@@ -1005,11 +1078,13 @@ public class DockingDemo : MonoBehaviour
     public void DrawNow()
     {
         if (Protein == null || Ligand == null) return;
+        RefreshInteractions();
         Protein.DrawNow(Cam);
         Ligand.DrawNow(Cam);
         if (Sparks != null) Sparks.DrawNow(Cam);
         if (FieldPoints != null) FieldPoints.DrawNow(Cam);
         if ((GhostOn || _ghostAlpha > 0.001f) && Ghost != null) Ghost.DrawNow(Cam);
+        if (InteractionDots != null) InteractionDots.DrawNow(Cam);
     }
 
     /// <summary>batchmode 下没有玩家循环，必须外部手动调一次</summary>
@@ -1017,6 +1092,7 @@ public class DockingDemo : MonoBehaviour
     {
         if (Controller == null || _scoreText == null) return;
         UpdateClip();
+        RefreshInteractions();
         _scoreText.text = Controller.CurrentScore.ToString("F2") + "  kcal/mol";
         _scoreText.color = ScoreColor(Controller.CurrentScore);
         string best = Controller.BestScore > 1e20f ? "—" : Controller.BestScore.ToString("F2");
@@ -1047,10 +1123,51 @@ public class DockingDemo : MonoBehaviour
             }
         }
 
+        if (_interactCountText != null && Interactions != null)
+        {
+            if (!InteractionsOn)
+            {
+                _interactCountText.text = "已关闭 · 按 H 显示";
+                _interactCountText.color = new Color(0.50f, 0.56f, 0.66f);
+                InteractionSummary = _interactCountText.text;
+                InteractionResidues = "";
+                if (_interactResTexts != null)
+                    for (int i = 0; i < _interactResTexts.Length; i++) _interactResTexts[i].text = "";
+            }
+            else
+            {
+                _interactCountText.text = "氢键 " + Interactions.Hbonds.Count
+                                        + " · 疏水 " + Interactions.HydrophobicCount
+                                        + " · 冲突 " + Interactions.ClashCount;
+                _interactCountText.color = Interactions.ClashCount > 0
+                    ? new Color(1f, 0.65f, 0.45f) : new Color(0.82f, 0.92f, 1f);
+                InteractionSummary = _interactCountText.text;
+                string res = "";
+                if (_interactResTexts != null)
+                {
+                    for (int i = 0; i < _interactResTexts.Length; i++)
+                    {
+                        if (i < Interactions.TopResidues.Count)
+                        {
+                            var rc = Interactions.TopResidues[i];
+                            _interactResTexts[i].text = rc.Residue + "   " + rc.Energy.ToString("F2");
+                        }
+                        else if (i == 0 && Interactions.TopResidues.Count == 0)
+                            _interactResTexts[i].text = "无氢键";
+                        else
+                            _interactResTexts[i].text = "";
+                        res += (i == 0 ? "" : " | ") + _interactResTexts[i].text;
+                    }
+                }
+                InteractionResidues = res;
+            }
+        }
+
         HudDump = _scoreText.text + " | " + _bestText.text + " | " + _rmsdText.text
                   + " | terms " + Controller.Terms[0].ToString("F2") + " " + Controller.Terms[1].ToString("F2")
                   + " " + Controller.Terms[2].ToString("F2") + " " + Controller.Terms[3].ToString("F2")
-                  + " " + Controller.Terms[4].ToString("F2");
+                  + " " + Controller.Terms[4].ToString("F2")
+                  + " | " + (InteractionSummary ?? "");
     }
 
     /// <summary>分数越低越好：好=绿，一般=蓝，差=橙红</summary>

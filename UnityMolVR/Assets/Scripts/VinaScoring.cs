@@ -39,6 +39,9 @@ public static class VinaScoring
     public static bool HbondVinaOrder = true;
 
     public static float RadiusOf(XsType t) { return Radius[(int)t]; }
+    public static bool IsHydrophobic(XsType t) { return IsHyd[(int)t] != 0; }
+    public static bool IsAcceptor(XsType t) { return IsAcc[(int)t] != 0; }
+    public static bool IsDonor(XsType t) { return IsDon[(int)t] != 0; }
 
     static float Gauss(float x, float w) { float t = x / w; return (float)Math.Exp(-(t * t)); }
 

@@ -1,6 +1,7 @@
 # ===== Unity 生成物（绝对不进仓库）=====
 UnityMolVR/Library/
 UnityMolVR/Temp/
+UnityMolVR/Temp*/
 UnityMolVR/Obj/
 UnityMolVR/Build/
 UnityMolVR/Builds/

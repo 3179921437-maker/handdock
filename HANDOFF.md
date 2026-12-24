@@ -1,6 +1,6 @@
 # 元宇宙课程大作业 —— VR 分子对接人机协同工具
 
-更新：2026-12-17 10:11 · DSH
+更新：2026-12-24 12:50 · DSH
 
 ## 目标
 开题已顺延到 **2027-01-05～07**（原 2026-12-10 取消），交付 **14 页 PPT**（按老师模板四段式：为什么做 / 做什么 /
@@ -734,3 +734,21 @@ https://github.com/settings/tokens 删掉**。SSH 已接管推送，删掉不影
 已改：`README.md` 新增「可拓展前景：科研接口（v0.1 不做）」一节；`PRD.md` 第三个迭代（规划）加了一条。
 对外口径：同一套打分/能量分解/精修"可扩展"到盲测与研究台；**v0.1 不实现、不宣称能研发新药**。
 老方向（EGFR 宏观→微观）的数据核查结论仍在 `results/data-audit-egfr-2026-12-23.md`，也**未动工**。
+
+
+### 2026-12-24 12:50 追加：v0.2.0 —— 任务板 / 关键接触 / 学习档案·监管台
+
+**交付**：bundleVersion 0.2.0；`Builds/Desktop/HandDock-v0.2.0.app`（110,788,910 B）、`Builds/Windows-v0.2.0/`（88,324,576 B）、`Builds/HandDock-v0.2.0.apk`（30,448,237 B）。核心回归 **19/19 PASS**（`UnityMolVR/Logs/regress/regress-20261224-122347.txt`；原 16 + `SelectScreenTest` + `InteractionTest` + `LearningReportTest`）。
+
+- [x] **选关页「任务板」**：`SelectBoard.cs`（2×2 四卡：序号 / 名称 / 难度色条 / 原子数 / 配体 / 达标线 / 最佳 RMSD）+ `GameApp.cs` 选关重做；`SelectScreenTest` 通过；截图 `/tmp/ui_select.png`。
+- [x] **关键接触**：`InteractionView.cs` —— 氢键青色虚线（≤3.5 Å 且 Vina 氢键项 < −0.05）+ 右上「关键接触」面板 + `H` 开关（只读数、不改分）。`DockingDemo.InteractionSummary / InteractionResidues`；`VinaScoring.IsAcceptor / IsDonor / IsHydrophobic` 公开。`InteractionTest` 通过。四关晶体 pose：L1 4 氢键 / 289 疏水 / 0 冲突，L2 2 / 157 / 0，L3 5 / 69 / 2，L4 3 / 32 / 2。
+- [x] **学习档案 · 监管台**：`LearningReport.cs` —— 选关页按 `T`；四行「状态 / 提交次数 / 最好 / 最近 / 达标线」+ 汇总「已达标 n/4 · 总提交 n · 总体最佳 x.xx Å」；`X` 两次清空。PlayerPrefs：`handdock.att.<id>`、`handdock.last.<id>`、`handdock.best.<id>`。`LearningReportTest` 通过；截图 `/tmp/ui_report.png`。
+- [x] **文档**：新建 `GOVERNANCE.md`、`CHANGELOG.md`；README 加 `H`/`T` 键、任务板说明、数据来源/医学免责/隐私；PRD 升 v0.2（F11–F13）。本版数字见 `GOVERNANCE.md` §3。
+- [x] **多 agent 并行**：两个独立子代理在同一工作区、按文件分工：`contact-viz-2` → `InteractionView.cs` + `InteractionTest.cs` + `DockingDemo.cs`；`select-board-2` → `SelectBoard.cs` + `SelectScreenTest.cs` + `GameApp.cs`；主代理做 `LearningReport.cs` / `LearningReportTest.cs` / `ShotReport.cs` / 文档 / 构建 / 合并验收。`subagent_fork` 两次被拒（`CONTEXT_WINDOW_EXCEEDED`），改用 `subagent` + 独立 brief 成功。
+- [x] **APK 卡死排查（12:42–12:47）**：①`.gitignore` 只写了 `UnityMolVR/Temp/`，并发跑 Unity 留下 `Temp 2/`、`Temp 3/`（已补 `UnityMolVR/Temp*/` 并删）。②`Library/Bee/Android/Prj/IL2CPP/Gradle` 累积 1.6 GB / 465 个 `xxx 2.so` 重复文件，部分为 `compressed,dataless`（iCloud）→ Gradle（daemon 5601）卡在 `FileInputStream.readBytes` 读 `libunity 2.so` 上 13 分钟（jstack：execution worker RUNNABLE 但 CPU 不涨）。修法：`BuildApk.Run` 的清理数组已加入整个 `Library/Bee/Android/Prj/IL2CPP/Gradle`（Unity 下次构建会重新生成）；杀 Unity/Gradle 重跑后 **41s 成功**，APK 67.5 MB → 30.4 MB（42 条目，无重复 `global-metadata` / `libil2cpp`）。③`BuildReport.BuildSummary.totalSize` 报 424,207,685，是报告字段，不是文件大小；实际看 `ls`。
+- [x] 选关页 / 学习档案截图经 modlens 视觉复核，无重叠 / 溢出。
+- [ ] **真机（PICO）未验**：`adb devices` 为空（没头显连接），APK 仅「构建成功 + 包内容检查」。
+- [ ] git：本版改动尚未 commit/tag（上一 tag v0.1.0 / b436cfd）。
+- [ ] 没有打 v0.2.0 的 zip 到 Desktop，旧 v0.1.0 zip 还在。
+
+**下一步**：① git add -A → commit → tag v0.2.0；② 打 v0.2.0 三平台 zip 到 Desktop 并交付用户；③ 用户试玩看任务板 / `H` 关键接触 / `T` 学习档案 的视觉效果；④ 有头显时装 APK 复验（`adb install -r Builds/HandDock-v0.2.0.apk`）。

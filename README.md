@@ -1,9 +1,9 @@
 # HandDock — VR 分子对接工作台
 
-> 元宇宙技术与应用 · 课程大作业 · v0.1
+> 元宇宙技术与应用 · 课程大作业 · v0.2
 > 把药物分子放进靶点口袋，看它到底合不合适。
 
-**仓库**：https://github.com/3179921437-maker/handdock ｜ **版本**：`v0.1`
+**仓库**：https://github.com/3179921437-maker/handdock ｜ **版本**：`v0.2.0`
 
 **一句话**：全自动对接算法在"不知道往哪放"时成功率是 0/20，但人给一个大概正确的初值后，
 机器就能把它修到 2 埃以内（20/20）。HandDock 就是那个"让人给初值"的 VR 工作台。
@@ -19,7 +19,7 @@
 
 或命令行：
 ```bash
-open UnityMolVR/Builds/Desktop/HandDock-v0.1.0.app
+open UnityMolVR/Builds/Desktop/HandDock-v0.2.0.app
 ```
 
 ### Windows
@@ -30,7 +30,7 @@ open UnityMolVR/Builds/Desktop/HandDock-v0.1.0.app
 ### 头显（PICO Neo 3 / Quest）
 
 ```bash
-adb install -r UnityMolVR/Builds/HandDock-v0.1.0.apk
+adb install -r UnityMolVR/Builds/HandDock-v0.2.0.apk
 ```
 
 > ⚠️ **VR 模式未在真实头显上验证过**（组内暂无设备）。代码路径已实现并通过几何/点击自检，
@@ -51,6 +51,8 @@ adb install -r UnityMolVR/Builds/HandDock-v0.1.0.apk
 | 回到起始位姿 | `R` |
 | 显示/隐藏晶体构象（答案） | `G` |
 | 让算法自己试一次 | `K` |
+| 显示/隐藏关键接触（氢键虚线 + 接触计数） | `H` |
+| 学习档案 · 监管台（选关页） | `T`（面板内 `X` 两次清空记录） |
 | 提交并判分 | `Enter` |
 | 运行时自检面板（FPS/批次/追踪） | `F1`（头显里是右手 `B`） |
 | 回选关 | `ESC` 或 `B` |
@@ -60,6 +62,11 @@ adb install -r UnityMolVR/Builds/HandDock-v0.1.0.apk
 
 **四关**：HIV-1 蛋白酶（教学，1500 原子）→ EGFR 酪氨酸激酶（进阶，2900）→
 SARS-CoV-2 主蛋白酶（挑战，2400）→ 新冠病毒刺突蛋白（压力测试，22812）。
+
+选关页是「任务板」：每张卡写清难度、原子数、配体、达标线与历次最佳 RMSD。
+按 `T` 打开 **学习档案 · 监管台**：四关的提交次数、最好/最近 RMSD 与达标状态（只存本机，
+按 `X` 两次可清空）。进关后按 `H` 可看**关键接触**：氢键用青色虚线标出，右上角同时给出
+氢键 / 疏水 / 冲突的计数（按 Vina 的同一套判据）。
 
 ---
 
@@ -102,9 +109,9 @@ cd UnityMolVR
 cd UnityMolVR
 U=/Applications/Unity/Unity.app/Contents/MacOS/Unity
 
-$U -batchmode -projectPath . -executeMethod BuildDesktop.Run -quit   # macOS → Builds/Desktop/HandDock-v0.1.0.app
-$U -batchmode -projectPath . -executeMethod BuildWindows.Run -quit   # Windows → Builds/Windows-v0.1.0/HandDock.exe
-$U -batchmode -projectPath . -executeMethod BuildApk.Run -quit       # Android → Builds/HandDock-v0.1.0.apk
+$U -batchmode -projectPath . -executeMethod BuildDesktop.Run -quit   # macOS → Builds/Desktop/HandDock-v0.2.0.app
+$U -batchmode -projectPath . -executeMethod BuildWindows.Run -quit   # Windows → Builds/Windows-v0.2.0/HandDock.exe
+$U -batchmode -projectPath . -executeMethod BuildApk.Run -quit       # Android → Builds/HandDock-v0.2.0.apk
 ```
 
 ---
@@ -182,7 +189,7 @@ molecular-docking-vr/
 
 ---
 
-## 可拓展前景：科研接口（v0.1 不做）
+## 可拓展前景：科研接口（v0.2 不做）
 
 现在四关都是**有标准答案**的教学题。同一套打分 / 能量分解 / 精修，从架构上可以这样长出
 「科研」分支（只是留了口子，**本版不实现**）：
@@ -194,18 +201,50 @@ molecular-docking-vr/
    Vina / 湿实验复核。
 
 诚实边界：本项目的打分是**刚体、无溶剂、无质子化**的经验函数，因此这条前景只能叫
-「位姿假设生成器」；**不能说 v0.1 已经能研发新药**。
+「位姿假设生成器」；**不能说 v0.2 已经能研发新药**。
 
 ---
 
 ## 合规与致谢
 
+### 数据来源（都是真的，可逐字节核对）
+
+四份结构（`UnityMolVR/Assets/StreamingAssets/*.pdb`）与 RCSB 官方文件 **sha256 相同**（见
+`results/data-audit-egfr-2026-12-23.md`），游戏里只做了展示/对接前处理（去氢、去水、altLoc A、
+只保留指定配体）。原始文献：
+
+| 结构 | 内容 | 来源 |
+|---|---|---|
+| 1HVR | HIV-1 蛋白酶 + 环脲抑制剂 XK2，1.80 Å | Lam et al., *Science* 263 (1994) 380–384 |
+| 1M17 | EGFR 激酶域（野生型 671–998）+ erlotinib（AQ4），2.60 Å | Stamos et al., *J Biol Chem* 277 (2002) 46265–46272，PMID 12196540 |
+| 6LU7 | SARS-CoV-2 主蛋白酶 + N3，2.16 Å | Jin et al., *Nature* 582 (2020) 289–293 |
+| 6VXX | SARS-CoV-2 刺突蛋白（闭合构象），2.80 Å | Walls et al., *Cell* 181 (2020) 281–292 |
+
+PDB 数据文件在 **CC0 1.0 Universal** 下，鼓励注明原作者（[RCSB 使用政策](https://www.rcsb.org/pages/usage-policy)）。
+
 | 资源 | 许可 | 出处 |
 |---|---|---|
 | AutoDock Vina 打分函数 | Apache-2.0 | 源码级复现，未调用官方二进制 |
-| 蛋白结构 1HVR / 1M17 / 6LU7 / 6VXX | 公开可用 | RCSB PDB |
 | Noto Sans SC 字体 | SIL OFL 1.1 | Google Fonts（附 `OFL.txt`） |
 | Unity / OpenXR / XRI | 各自许可 | Unity Technologies / Khronos |
+
+### 医学免责
+
+HandDock 是**教学演示软件**，不是医疗器械，不构成医疗建议，不能用于真实药物设计或临床决策。
+HUD 上的分数是 AutoDock Vina 近似打分函数的**相对值**，不是实验测得的结合自由能；
+「达标」只是教学游戏的过关线。**1M17 是野生型 EGFR 激酶域（671–998）与 erlotinib 的共晶，
+不是 L858R/19del 突变体结构**；不能把它说成「癌症病人的真实突变结构」。
+
+### 隐私
+
+不联网、不采集、不上传任何个人信息，没有账号系统。学习记录（最好 RMSD、提交次数）只存在本机
+`PlayerPrefs`，可在「学习档案 · 监管台」查看 / 清空，也可整体删除
+（macOS 的偏好设置目录里的 `com.handdock.*` 项）。
+
+### 流程与监管
+
+需求关口、回归门禁、发布记录、AI 协作规则见 `GOVERNANCE.md`；版本变化见 `CHANGELOG.md`；
+每个数字的出处与核查表见 `results/data-audit-*.md`。
 
 ---
 
@@ -216,6 +255,8 @@ molecular-docking-vr/
 | 这个产品做什么、给谁用、范围到哪 | `PRD.md` |
 | 怎么跑测试、改了代码要跑哪些 | `TESTING.md` |
 | 开发到哪了、踩过什么坑 | `HANDOFF.md` |
+| 监管 / 评审 / 合规边界（G0–G4、学习档案） | `GOVERNANCE.md` |
+| 版本变化 | `CHANGELOG.md` |
 | 怎么玩 | `docs/使用说明.md` |
 | 实测数据 | `results/` |
 | 开题汇报材料 | `build/开题汇报-HandDock.pptx` + `build/开题汇报讲稿.md` |

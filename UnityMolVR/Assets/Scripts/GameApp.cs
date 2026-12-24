@@ -40,7 +40,15 @@ public class GameApp : MonoBehaviour
     public Camera BootCam { get; private set; }
 
     readonly Dictionary<string, float> _best = new Dictionary<string, float>();
-    Text _titleText, _subText, _cardText, _footText, _toastText, _tipText, _verText;
+    readonly Dictionary<string, int> _attempts = new Dictionary<string, int>();   // v0.2.0 学习档案：提交次数
+    readonly Dictionary<string, float> _last = new Dictionary<string, float>();  // v0.2.0 学习档案：最近一次 RMSD
+    LearningReport _report;
+    bool _reportClearArmed;
+    float _reportClearUntil;
+    Text _titleText, _subText, _footText, _toastText, _tipText, _verText, _boardTagText;
+    RectTransform _cardsRoot;
+    SelectBoard _board;
+    Image _headerRule;
     float _tipUntil;
     GameObject _resultPanel;
     CanvasGroup _resultGroup;
@@ -132,13 +140,26 @@ public class GameApp : MonoBehaviour
                                new Color(0.55f, 0.66f, 0.84f), font);
         _subText.text = "VR 分子对接工作台    把药物分子放进靶点口袋，看它到底合不合适";
 
-        _cardText = MakeStretch("Cards", go.transform, 92, 92, 196, 452, 19,
-                                new Color(0.80f, 0.86f, 0.96f), font);
-        _cardText.lineSpacing = 1.4f;
+        // 选关任务板：Cards 只当容器，四张卡是独立物体。名字与 CanvasGroup
+        // 仍归 UiReveal / AnimTest / LevelSwitchTest 的契约管。
+        _cardsRoot = NewRect("Cards", go.transform, new Vector2(0, 1), new Vector2(1, 1),
+                             new Vector2(0, -196), new Vector2(-184, 452), new Vector2(0.5f, 1));
+        _board = SelectBoard.Build(_cardsRoot, font, DockingLevels.All);
+
+        // 标题行右侧的板名 + 标题区与任务板之间的分隔线（纯装饰）
+        _boardTagText = Make("BoardTag", go.transform, new Vector2(1, 1), new Vector2(-92, -112),
+                             new Vector2(360, 24), 14, new Color(0.42f, 0.53f, 0.70f), font);
+        _boardTagText.alignment = TextAnchor.MiddleRight;
+        _boardTagText.text = "TASK BOARD   ·   " + DockingLevels.All.Length + " LEVELS";
+        _headerRule = NewRect("HeaderRule", go.transform, new Vector2(0, 1), new Vector2(1, 1),
+                              new Vector2(0, -188), new Vector2(-184, 1), new Vector2(0.5f, 1))
+            .gameObject.AddComponent<Image>();
+        _headerRule.color = new Color(0.35f, 0.45f, 0.62f, 0.22f);
+        _headerRule.raycastTarget = false;
 
         _footText = MakeStretch("Foot", go.transform, 92, 92, 664, 26, 16,
                                 new Color(0.44f, 0.52f, 0.64f), font);
-        _footText.text = "按 1 – 4 选择关卡      ESC 回到这里";
+        _footText.text = "按 1 – 4 选择关卡      ESC 回到这里      T 学习档案";
 
         // 右下角版本号：与脚注同一行（top 664 / 高 26），靠右对齐单独一块，
         // 免得脚注文本变长时把它挤出屏幕。锚右上 → 任意宽高比都贴右边。
@@ -165,7 +186,8 @@ public class GameApp : MonoBehaviour
         _selectReveal = UiReveal.Attach(go);
         _selectReveal.Add(_titleText.rectTransform, new Vector2(0f, -30f), 0.02f, 0.42f);
         _selectReveal.Add(_subText.rectTransform, new Vector2(0f, -24f), 0.10f, 0.40f);
-        _selectReveal.Add(_cardText.rectTransform, new Vector2(0f, -22f), 0.16f, 0.46f);
+        _selectReveal.Add(_boardTagText.rectTransform, new Vector2(0f, -14f), 0.08f, 0.36f);
+        _selectReveal.Add(_cardsRoot, new Vector2(0f, -22f), 0.16f, 0.46f);
         _selectReveal.Add(_footText.rectTransform, new Vector2(0f, 18f), 0.30f, 0.40f);
         _selectReveal.Add(_verText.rectTransform, new Vector2(0f, 10f), 0.34f, 0.40f);
 
@@ -181,6 +203,9 @@ public class GameApp : MonoBehaviour
         fgo.SetActive(false);
 
         BuildResultPanel(go.transform);
+
+        // 最上层：学习档案 · 监管台（默认隐藏，选关页按 T 打开）
+        _report = LearningReport.Build(go.transform, font);
     }
 
     static Text MakeStretch(string name, Transform parent, float left, float right,
@@ -223,34 +248,37 @@ public class GameApp : MonoBehaviour
 
         var bg = Ui.transform.Find("SelectBg");
         if (bg != null) bg.gameObject.SetActive(true);
-        foreach (var t in new[] { _titleText, _subText, _cardText, _footText, _verText })
+        if (_report != null) { _report.gameObject.SetActive(false); _reportClearArmed = false; _report.SetClearHint(false); }
+        foreach (var t in new[] { _titleText, _subText, _boardTagText, _footText, _verText })
             if (t != null) t.gameObject.SetActive(true);
+        if (_cardsRoot != null) _cardsRoot.gameObject.SetActive(true);
+        if (_headerRule != null) _headerRule.gameObject.SetActive(true);
 
         // 关卡内的临时提示要一起收掉：它们不属于选关界面。
         // 不收的话按 B 回来会看到"左键拖动=移动配体""准备好就按数字进关"叠在关卡列表上。
         if (_toastText != null) { _toastText.text = ""; _toastUntil = 0f; }
         if (_tipText != null) { _tipText.text = ""; _tipText.gameObject.SetActive(false); _tipUntil = 0f; }
 
-        var sb = new System.Text.StringBuilder();
-        for (int i = 0; i < DockingLevels.All.Length; i++)
+        int n = DockingLevels.All.Length;
+        var bests = new string[n];
+        var hasBest = new bool[n];
+        for (int i = 0; i < n; i++)
         {
             var lv = DockingLevels.All[i];
-            string best = BestText(lv.Id);
-            sb.AppendLine("  [ " + (i + 1) + " ]   " + lv.Title + "     " + lv.Difficulty
-                          + "      " + lv.AtomHint.ToString("N0") + " 原子" + best);
-            sb.AppendLine("          " + lv.Briefing);
-            sb.AppendLine();
+            bests[i] = BestText(lv.Id);
+            hasBest[i] = _best.ContainsKey(lv.Id);
         }
-        _cardText.text = sb.ToString();
+        if (_board != null) _board.Refresh(bests, hasBest);
         if (AnimEnv.On)
         {
             if (_selectReveal != null) _selectReveal.Play();
             StartFade(1f);
         }
         else if (_selectReveal != null) _selectReveal.SnapDone();
-        Debug.Log("SELECT cards len=" + _cardText.text.Length + " pref=" + _cardText.preferredWidth + "x" + _cardText.preferredHeight
-                  + " rect=" + ((RectTransform)_cardText.transform).rect.width + "x" + ((RectTransform)_cardText.transform).rect.height
-                  + " active=" + _cardText.gameObject.activeInHierarchy + " color=" + _cardText.color + " font=" + (_cardText.font != null));
+        Debug.Log("SELECT board n=" + (_board != null ? _board.Count : 0)
+                  + " rect=" + _cardsRoot.rect.width.ToString("F0") + "x" + _cardsRoot.rect.height.ToString("F0")
+                  + " active=" + _cardsRoot.gameObject.activeInHierarchy
+                  + " best=[" + string.Join(", ", bests) + "]");
         Toast("准备好就按数字进关");
     }
 
@@ -268,12 +296,15 @@ public class GameApp : MonoBehaviour
         if (_demoRoot != null) { Kill(_demoRoot); _demoRoot = null; }
         Demo = null;
         if (_resultPanel != null) _resultPanel.SetActive(false);
+        if (_report != null) { _report.gameObject.SetActive(false); _reportClearArmed = false; _report.SetClearHint(false); }
         CurrentIndex = i;
 
         var bg = Ui.transform.Find("SelectBg");
         if (bg != null) bg.gameObject.SetActive(false);
-        foreach (var t in new[] { _titleText, _subText, _cardText, _footText, _verText })
+        foreach (var t in new[] { _titleText, _subText, _boardTagText, _footText, _verText })
             if (t != null) t.gameObject.SetActive(false);
+        if (_cardsRoot != null) _cardsRoot.gameObject.SetActive(false);
+        if (_headerRule != null) _headerRule.gameObject.SetActive(false);
 
         Debug.Log("STARTLEVEL begin " + lv.Id);
         _demoRoot = new GameObject("Level_" + lv.Id);
@@ -331,6 +362,17 @@ public class GameApp : MonoBehaviour
         if (lv == null) return;
         float rmsd = demo.Controller.Rmsd;
 
+        // 学习档案：每按一次 ENTER 判分记一次提交（与"是否新纪录"无关）
+        int att; att = _attempts.TryGetValue(lv.Id, out att) ? att + 1 : 1;
+        _attempts[lv.Id] = att;
+        _last[lv.Id] = rmsd;
+        if (PersistBests)
+        {
+            PlayerPrefs.SetInt("handdock.att." + lv.Id, att);
+            PlayerPrefs.SetFloat("handdock.last." + lv.Id, rmsd);
+            PlayerPrefs.Save();
+        }
+
         if (!_best.ContainsKey(lv.Id) || rmsd < _best[lv.Id])
         {
             _best[lv.Id] = rmsd;
@@ -345,6 +387,16 @@ public class GameApp : MonoBehaviour
     void Update()
     {
         StepAnimation(Time.deltaTime);
+
+        // 学习档案 · 监管台（选关页按 T）：打开时吃掉所有热键，防止误进关
+        if (_report != null && _report.gameObject.activeSelf)
+        {
+            if (Input.GetKeyDown(KeyCode.T) || Input.GetKeyDown(KeyCode.Escape)) { HideReport(); return; }
+            if (Input.GetKeyDown(KeyCode.X)) { ReportClearStep(); return; }
+            return;
+        }
+        if (CurrentIndex < 0 && Demo == null && Input.GetKeyDown(KeyCode.T)) { ShowReport(); return; }
+
         // 结果面板打开时只认两个键，避免误触关卡热键
         if (_resultPanel != null && _resultPanel.activeSelf && Demo != null)
         {
@@ -366,6 +418,74 @@ public class GameApp : MonoBehaviour
         if (_tipText != null && _tipText.gameObject.activeSelf && Time.time > _tipUntil)
             _tipText.gameObject.SetActive(false);
     }
+
+    // ---------------- 学习档案 · 监管台（T） ----------------
+
+    public LearningReport Report { get { return _report; } }
+    public bool ReportOpen { get { return _report != null && _report.gameObject.activeSelf; } }
+
+    /// <summary>只在选关界面打开；每次打开都重新读内存里的最好成绩 / 提交次数。</summary>
+    public void ShowReport()
+    {
+        if (_report == null || CurrentIndex >= 0 || Demo != null) return;
+        _reportClearArmed = false;
+        _report.SetClearHint(false);
+        RefreshReport();
+        _report.gameObject.SetActive(true);
+    }
+
+    public void HideReport()
+    {
+        if (_report != null) { _report.gameObject.SetActive(false); _report.SetClearHint(false); }
+        _reportClearArmed = false;
+    }
+
+    public void RefreshReport()
+    {
+        if (_report == null) return;
+        int n = DockingLevels.All.Length;
+        var best = new float[n]; var has = new bool[n]; var att = new int[n]; var last = new float[n];
+        for (int i = 0; i < n; i++)
+        {
+            var lv = DockingLevels.All[i];
+            float v;
+            has[i] = _best.TryGetValue(lv.Id, out v);
+            if (has[i]) best[i] = v;
+            int a;
+            att[i] = _attempts.TryGetValue(lv.Id, out a) ? a : 0;
+            float lvLast;
+            last[i] = _last.TryGetValue(lv.Id, out lvLast) ? lvLast : 0f;
+        }
+        _report.Refresh(best, has, att, last);
+    }
+
+    /// <summary>X 连按两次才清空（第一次只上提示），避免演示时误删学习记录。</summary>
+    public void ReportClearStep()
+    {
+        if (_report == null) return;
+        if (!_reportClearArmed || Time.time > _reportClearUntil)
+        {
+            _reportClearArmed = true;
+            _reportClearUntil = Time.time + 4f;
+            _report.SetClearHint(true);
+            return;
+        }
+        _reportClearArmed = false;
+        _best.Clear(); _attempts.Clear(); _last.Clear();
+        foreach (var lv in DockingLevels.All)
+        {
+            PlayerPrefs.DeleteKey("handdock.best." + lv.Id);
+            PlayerPrefs.DeleteKey("handdock.att." + lv.Id);
+            PlayerPrefs.DeleteKey("handdock.last." + lv.Id);
+        }
+        PlayerPrefs.Save();
+        _report.SetClearHint(false);
+        RefreshReport();
+        Toast("学习记录已清空");
+    }
+
+    public int AttemptCount(string id) { int a; return _attempts.TryGetValue(id, out a) ? a : 0; }
+    public float LastRmsd(string id) { float v; return _last.TryGetValue(id, out v) ? v : -1f; }
 
     void Quit()
     {
@@ -446,10 +566,10 @@ public class GameApp : MonoBehaviour
         _toastUntil = Time.time + 3.2f;
     }
 
-    string BestText(string id)
+    public string BestText(string id)
     {
         float v;
-        return _best.TryGetValue(id, out v) ? "   最好 RMSD " + v.ToString("F2") + " Å" : "   未挑战";
+        return _best.TryGetValue(id, out v) ? "最佳 " + v.ToString("F2") + " Å" : "未挑战";
     }
 
     void LoadBests()
@@ -458,6 +578,10 @@ public class GameApp : MonoBehaviour
         {
             string k = "handdock.best." + lv.Id;
             if (PlayerPrefs.HasKey(k)) _best[lv.Id] = PlayerPrefs.GetFloat(k);
+            string ka = "handdock.att." + lv.Id;
+            if (PlayerPrefs.HasKey(ka)) _attempts[lv.Id] = PlayerPrefs.GetInt(ka);
+            string kl = "handdock.last." + lv.Id;
+            if (PlayerPrefs.HasKey(kl)) _last[lv.Id] = PlayerPrefs.GetFloat(kl);
         }
     }
 
