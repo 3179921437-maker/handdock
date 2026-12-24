@@ -2,12 +2,11 @@ using System.Text;
 using UnityEngine;
 using UnityEngine.UI;
 
-// 「尺度之旅」6 站实机截图：-executeMethod ShotScale.Run -quit（不要 -nographics）
-// 每站一张 /tmp/scale_stageN.png，另出一张 stage 0 答对的反馈态 /tmp/scale_stage0_ok.png。
+// 「序章 · 尺度之旅」6 站实机截图：-executeMethod ShotScale.Run -quit（不要 -nographics）
+// 每站一张 /tmp/scale_stageN.png，另出 dive / reveal 转场中段各一张。
 public static class ShotScale
 {
     const int W = 1280, H = 720;
-    static readonly int[] Correct = { 1, 0, 0, 2, 0 };
 
     static void Shoot(ScaleJourney sj, RenderTexture rt, string path)
     {
@@ -60,27 +59,19 @@ public static class ShotScale
             return;
         }
 
-        for (int stage = 0; stage < 6; stage++)
+        for (int stage = 0; stage < ScaleJourney.StageCount; stage++)
         {
             if (sj.StageIndex != stage)
                 sb.AppendLine("  WARN stage index=" + sj.StageIndex + " expected " + stage);
 
             string p = "/tmp/scale_stage" + stage + ".png";
             Shoot(sj, rt, p);
-            sb.AppendLine("  stage " + stage + " -> " + p + "  (" + sj.TitleText + " | " + sj.QuestionText + ")");
+            sb.AppendLine("  stage " + stage + " -> " + p + "  (" + sj.TitleText + " | " + sj.PromptText + ")");
 
-            if (stage == 0)
+            if (stage < ScaleJourney.PickStageCount)
             {
-                if (sj.Answer(Correct[stage]))
-                    sb.AppendLine("  stage 0 answer ok, feedback=" + sj.FeedbackText);
-                Shoot(sj, rt, "/tmp/scale_stage0_ok.png");
-            }
-
-            if (stage < 5)
-            {
-                if (!sj.AwaitingContinue && !sj.Answer(Correct[stage]))
-                    sb.AppendLine("  WARN cannot answer stage " + stage);
-                if (sj.AwaitingContinue) sj.Continue();
+                if (!sj.PickTarget())
+                    sb.AppendLine("  WARN cannot pick stage " + stage);
                 // 转场在 AnimEnv.On=false 时瞬时完成；保险起见把时间推进一下
                 sj.StepTransition(1f);
                 Canvas.ForceUpdateCanvases();
@@ -90,7 +81,22 @@ public static class ShotScale
         sb.AppendLine("  final stage=" + sj.StageIndex + " title=" + sj.TitleText);
         Debug.Log(sb.ToString());
 
-        // 清掉 PlayerPrefs 可能留下的记录（本脚本不进关、不判分，理论上没有）
+        // 转场中段：回选关重进阶段 0，dive 0.45s，然后进入下一站的 reveal 0.55s
+        sj.BackToSelect();
+        app.StartScaleJourney();
+        sj = ScaleJourney.I;
+        if (sj == null) { sb.AppendLine("  FAIL cannot restart scale journey"); Debug.Log(sb.ToString()); return; }
+        AnimEnv.Force = true;
+        sj.PickTarget();
+        sj.StepTransition(0.45f);
+        Shoot(sj, rt, "/tmp/scale_dive_mid.png");
+        sj.StepTransition(0.5f);
+        Shoot(sj, rt, "/tmp/scale_reveal_start.png");
+        sj.StepTransition(0.55f);
+        Shoot(sj, rt, "/tmp/scale_reveal_mid.png");
+        sj.StepTransition(1f);
+        AnimEnv.Reset();
+
         rt.Release();
     }
 }

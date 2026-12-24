@@ -23,6 +23,21 @@ public class GameApp : MonoBehaviour
         return KeyProbe != null ? KeyProbe(key) : Input.GetKeyDown(key);
     }
 
+    /// <summary>
+    /// v0.4：真·玩家启动 → 直接进入「序章 · 尺度之旅」，走完 / ESC 之后才到选关。
+    /// 批处理测试（editmode）默认仍从选关起步；要测开场就置 IntroForceInEditMode。
+    /// </summary>
+    public static bool IntroOnBoot = true;
+    public static bool IntroForceInEditMode = false;
+
+    bool ShouldPlayIntro()
+    {
+        if (!IntroOnBoot) return false;
+        if (HasArg("-skipintro") || HasArg("-autoshot") || HasArg("-selftest-back")) return false;
+        if (Application.isPlaying) return true;
+        return IntroForceInEditMode;
+    }
+
     /// <summary>拿实例；静态字段在某些构建里可能为 null，兜底找一次。</summary>
     public static GameApp Get()
     {
@@ -111,8 +126,16 @@ public class GameApp : MonoBehaviour
         LoadBests();
         Debug.Log("BOOT step=buildui");
         BuildUi();
-        Debug.Log("BOOT step=showselect");
-        ShowSelect();
+        if (ShouldPlayIntro())
+        {
+            Debug.Log("BOOT step=intro");
+            StartScaleJourney();
+        }
+        else
+        {
+            Debug.Log("BOOT step=showselect");
+            ShowSelect();
+        }
         DebugFlags.ApplyClean();   // -clean 出图：隐藏自检面板与教学引导
         Debug.Log("BOOT step=done");
         if (HasArg("-autoshot")) { Debug.Log("AUTOSHOT boot start"); StartCoroutine(AutoShot()); }
@@ -169,7 +192,7 @@ public class GameApp : MonoBehaviour
 
         _footText = MakeStretch("Foot", go.transform, 92, 92, 664, 26, 16,
                                 new Color(0.44f, 0.52f, 0.64f), font);
-        _footText.text = "按 1 – 4 选择关卡      ESC 回到这里      T 学习档案      5 尺度之旅";
+        _footText.text = "按 1 – 4 选择关卡      ESC 回到这里      T 学习档案      5 重看序章";
 
         // 右下角版本号：与脚注同一行（top 664 / 高 26），靠右对齐单独一块，
         // 免得脚注文本变长时把它挤出屏幕。锚右上 → 任意宽高比都贴右边。
@@ -355,7 +378,7 @@ public class GameApp : MonoBehaviour
     }
 
     /// <summary>
-    /// 「尺度之旅」：从选关页按 5 进入。关掉选关 UI / BootCam，把舞台交给 ScaleJourney；
+    /// 「序章 · 尺度之旅」（v0.4）：启动即入，也可在选关页按 5 重看。关掉选关 UI / BootCam，把舞台交给它；
     /// 它自己在 Active 期间从 Update 手里接过热键，结束时回到 ShowSelect 或 StartLevel(1)。
     /// </summary>
     public void StartScaleJourney()
@@ -419,7 +442,7 @@ public class GameApp : MonoBehaviour
         StepAnimation(Time.deltaTime);
 
         // 尺度之旅激活时，GameApp 的 1–4 / N / B / T / ESC 热键全部让位；
-        // 它自己处理 ESC→选关、数字→答题、Enter/Space→继续。
+        // 它自己处理：点击/拖拽 → 下一个尺度，ESC → 跳过回选关。
         if (ScaleJourney.Active) { ScaleJourney.I.TickInput(); return; }
 
         // 学习档案 · 监管台（选关页按 T）：打开时吃掉所有热键，防止误进关

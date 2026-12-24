@@ -29,7 +29,7 @@ SUMMARY="$LOGDIR/regress-$STAMP.txt"
 TESTS_CORE=(
   "FlowTest|1|关卡链路：选关→进关→移动→判分→换关→回选关"
   "SelectScreenTest|1|选关任务板：四卡结构/文案/成绩刷新/重入"
-  "ScaleJourneyTest|1|尺度之旅：按5进入→五阶段答题→ESC→交棒 EGFR 关"
+  "ScaleJourneyTest|1|序章·尺度之旅：启动即入→点3D目标→dive/reveal→走完进选关"
   "UiCheck|1|版面：所有文本不溢出、不重叠、不出屏"
   "PixelCheck|1|像素分层：能量云/发光/幽灵/撞入口袋"
   "TermsTest|1|五项能量分解之和 == 总分"

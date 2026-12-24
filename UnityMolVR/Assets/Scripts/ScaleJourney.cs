@@ -5,11 +5,12 @@ using UnityEngine;
 using UnityEngine.UI;
 
 // ============================================================================
-//  尺度之旅：从 1.7 m 的人体，一路放大到 ATP 口袋里的 2 nm，最后交给 EGFR 关。
+//  序章 · 尺度之旅 —— 作品的开场（v0.4）
 //
-//  这是一个"自己的场景"：自己的相机 / 灯 / Canvas，全部由本组件拥有并在
-//  Teardown 里销毁。GameApp 只负责入口与把热键让出来。
-//  状态机型：_stage 0..4 → 答题（错→重试，对→等继续）→ 5 对接引导 → StartLevel(1)。
+//  启动游戏后第一眼看到的就是它：1.7 m 的人体 → 10 cm 的肺 → 10 μm 的细胞 →
+//  100 nm 的 EGFR → 2 nm 的 ATP 口袋 → 1M17 对接。
+//  这不是答题：全程只有一个能转、能缩放的 3D 场景；画面里有发光的圈，
+//  点它 = 镜头扎进下一个尺度。ESC 随时跳过进入选关。
 // ============================================================================
 public class ScaleJourney : MonoBehaviour
 {
@@ -21,10 +22,11 @@ public class ScaleJourney : MonoBehaviour
     public GameApp App { get; set; }
 
     public const int StageCount = 6;
-    /// <summary>0..4 是答题站；第 5 站（对接）只给引导语和按钮。</summary>
-    public const int QuestionStageCount = 5;
+    /// <summary>0..4 = 要点中 3D 目标的阶段；第 5 站是「对接」交接屏。</summary>
+    public const int PickStageCount = 5;
+    const float HitRadiusPx = 46f;
 
-    // ---------------- 文案（来源：docs/scale-journey-science.md，2026-12-24 定稿） ----------------
+    // ---------------- 文案（来源：docs/scale-journey-science.md） ----------------
     static readonly string[] Titles =
     {
         "人体 · 找肺", "肺 · 癌变起点", "细胞 · 生长信号", "膜上 EGFR", "ATP 口袋", "对接 · 1M17"
@@ -35,52 +37,35 @@ public class ScaleJourney : MonoBehaviour
         "~1.7 m", "~10 cm", "~10 μm", "~100 nm", "~2 nm", "Å"
     };
 
-    static readonly string[] Questions =
+    // 每站一句「为什么是这里」的短说明（不考人，只告诉你画面里是什么）
+    static readonly string[] Captions =
     {
-        "这种药要治肺里的肿瘤——先找到器官？",
-        "肺里发生癌变的主要是哪种细胞？",
-        "细胞膜上哪个蛋白过度活跃，不断发出生长信号？",
-        "EGFR 的哪一段负责把 ATP 的磷酸基团转给底物？",
-        "erlotinib 结合在哪里？"
+        "1.7 m · 人：肺在胸腔里，气体交换的器官",
+        "10 cm · 真实解剖模型：左二叶、右三叶",
+        "示意 · 10 μm：细胞膜、细胞核、细胞器",
+        "示意 · 100 nm：EGFR 跨膜——膜外是配体结合区，胞内是激酶区",
+        "2 nm · 1M17 真实坐标：ATP 口袋，铰链区 Met769",
+        ""
     };
 
-    static readonly string[][] Options =
+    // 点哪：一句祈使句，不是选择题
+    static readonly string[] Prompts =
     {
-        new[] { "心脏", "肺", "肝脏", "肾脏" },
-        new[] { "上皮细胞", "红细胞", "神经元", "平滑肌细胞" },
-        new[] { "EGFR", "血红蛋白", "胃蛋白酶" },
-        new[] { "胞外配体结合区", "跨膜螺旋", "胞内酪氨酸激酶区" },
-        new[] { "ATP 口袋·铰链区", "DNA 双螺旋", "脂双层表面" }
+        "点击 · 胸腔里的那对肺",
+        "点击 · 肺里发光的结节",
+        "点击 · 这个细胞，看看它的膜",
+        "点击 · 胞内的 ATP 结合位点（金色）",
+        "点击 · 这个 ATP 口袋",
     };
 
-    // 正确答案的零基下标（题面 1–4 选择）
-    static readonly int[] Answers = { 1, 0, 0, 2, 0 };
-
-    static readonly string[] WrongFeedback =
-    {
-        "错：目标在肺，不是心／肝／肾。",
-        "错：肺腺癌起源于肺上皮细胞。",
-        "错：是 EGFR——跨膜的酪氨酸激酶受体。",
-        "错：胞内酪氨酸激酶区才负责磷酸化。",
-        "错：它结合 ATP 口袋铰链区（Met769）。"
-    };
-
-    static readonly string[] GoodFeedback =
-    {
-        "对！肺在胸腔，是气体交换器官。",
-        "对！肺腺癌起源于肺上皮细胞。",
-        "对！EGFR 在膜上，把信号传进细胞。",
-        "对！激酶区把 ATP 的磷酸基团转给底物。",
-        "对！它占据 ATP 口袋铰链区（Met769）。"
-    };
+    static readonly string[] TargetNames = { "肺", "结节", "细胞", "ATP 结合位点", "口袋", "" };
 
     const string DockGuide = "把 erlotinib 摆进 ATP 口袋。";
-    const string DockButton = "进入 EGFR 关";
+    const string EnterLabel = "进入选关";
     const string ScopeLine = "器官：真实解剖数据 · 细胞/膜：示意 · 分子：PDB 1M17 + erlotinib";
-    const string SchematicTag = "示意";
     const string MoleculeNote = "1M17 = 野生型 kinase domain（671–998），不是全长、不是突变体";
 
-    // 相机每阶段的位置（沿 -z 看 +z）与模型根的偏移：让 3D 落在右面板左侧。
+    // 相机基准位（沿 -z 看 +z）。全屏舞台：3D 居中，不再给右侧题板让位。
     static readonly Vector3[] CameraPos =
     {
         new Vector3(0f, 0f, -4.20f),
@@ -93,70 +78,97 @@ public class ScaleJourney : MonoBehaviour
 
     static readonly Vector3[] RootPos =
     {
-        new Vector3(-0.62f, -0.24f, 0f),
-        new Vector3(-0.62f, -0.20f, 0f),
-        new Vector3(-0.62f, -0.24f, 0f),
-        new Vector3(-0.62f, -0.20f, 0f),
-        new Vector3(-0.62f, -0.24f, 0f),
-        new Vector3(-0.62f, -0.24f, 0f)
+        Vector3.zero, Vector3.zero, Vector3.zero, Vector3.zero, Vector3.zero, Vector3.zero
     };
+
+    // 每站光环的世界半径（按画面里的物体大小选）
+    static readonly float[] RingRadius = { 0.20f, 0.11f, 0.20f, 0.16f, 0.16f, 0.16f };
 
     // ---------------- 公共只读状态（测试 / 截图用） ----------------
     public int StageIndex { get { return _stage; } }
-    public bool AwaitingContinue { get { return _awaitingContinue; } }
-    public bool Transitioning { get { return _transiting; } }
+    public bool Transitioning { get { return _phase != 0; } }
     public Camera Cam { get { return _cam; } }
     public Canvas Canvas { get { return _canvas; } }
     public string TitleText { get { return _titleText != null ? _titleText.text : ""; } }
     public string RulerText { get { return _rulerText != null ? _rulerText.text : ""; } }
-    public string QuestionText { get { return _questionText != null ? _questionText.text : ""; } }
+    public string CaptionText { get { return _captionText != null ? _captionText.text : ""; } }
+    public string PromptText { get { return _promptText != null ? _promptText.text : ""; } }
     public string FeedbackText { get { return _feedbackText != null ? _feedbackText.text : ""; } }
+    public string HintText { get { return _hintText != null ? _hintText.text : ""; } }
     public string TagText { get { return _tagText != null ? _tagText.text : ""; } }
-    public string QuestionLabelText { get { return _questionLabelText != null ? _questionLabelText.text : ""; } }
     public string ScopeText { get { return _scopeText != null ? _scopeText.text : ""; } }
-    public string SchematicText { get { return _schematicText != null ? _schematicText.text : ""; } }
-    public bool SchematicVisible { get { return _schematicText != null && _schematicText.gameObject.activeSelf; } }
-    public string MoleculeNoteText { get { return _moleculeNote != null && _moleculeNote.gameObject.activeSelf ? _moleculeNote.text : ""; } }
+    public string SchematicText { get { return SchematicVisible ? "示意" : ""; } }
+    public bool SchematicVisible { get { return _stage == 2 || _stage == 3; } }
+    public string MoleculeNoteText
+    {
+        get { return _moleculeNote != null && _moleculeNote.gameObject.activeSelf ? _moleculeNote.text : ""; }
+    }
     public Button EnterButton { get { return _enterButton; } }
-    public string EnterButtonText { get { return _enterButtonText != null ? _enterButtonText.text : ""; } }
-    public int OptionCount { get { return _optionCount; } }
-    public string OptionText(int i) { return (i >= 0 && i < _optionTexts.Length && _optionTexts[i] != null) ? _optionTexts[i].text : ""; }
-    public Button OptionButton(int i) { return (i >= 0 && i < _optionButtons.Length) ? _optionButtons[i] : null; }
+    public string EnterButtonLabel { get { return _enterButtonText != null ? _enterButtonText.text : ""; } }
     public GameObject StageRoot(int i) { return (i >= 0 && i < StageCount) ? _stageRoots[i] : null; }
+    public GameObject TargetRingObject { get { return _ring != null ? _ring.gameObject : null; } }
+    public bool TargetRingVisible { get { return _ring != null && _ring.enabled; } }
+    public int TargetRingSegments { get { return _ring != null ? _ring.positionCount : 0; } }
+    public bool HoverTarget { get { return _hover; } }
+    public float OrbitYaw { get { return _yaw; } }
+    public float OrbitPitch { get { return _pitch; } }
+    public float ZoomFactor { get { return _zoom; } }
+    public string TargetName
+    {
+        get { return (_stage >= 0 && _stage < PickStageCount) ? TargetNames[_stage] : ""; }
+    }
+
+    public Vector3 TargetWorldPos
+    {
+        get
+        {
+            if (_stage < 0 || _stage >= StageCount) return Vector3.zero;
+            var r = _stageRoots[_stage];
+            return r != null ? r.transform.TransformPoint(_targetPos[_stage]) : _targetPos[_stage];
+        }
+    }
+
+    public Vector3 TargetScreenPos
+    {
+        get { return _cam != null ? _cam.WorldToScreenPoint(TargetWorldPos) : Vector3.zero; }
+    }
 
     // ---------------- 内部状态 ----------------
     int _stage = -1;
-    bool _awaitingContinue;
-    bool _transiting;
-    float _transT, _transDur = 1.5f;
-    Vector3 _transFrom, _transTo;
-    float _transFromFov = 36f, _transToFov = 36f;
+    // _phase: 0 idle, 1 dive（镜头扎进点击的目标）, 2 reveal（新尺度淡入、推近）
+    int _phase;
+    float _phaseT, _phaseDur;
+    Vector3 _fromPos, _toPos;
+    float _fromFov = 36f, _toFov = 36f;
     float _fadeAlpha;
+    float _yaw, _pitch, _zoom = 1f;
+    bool _hover;
+    bool _drag;
+    Vector3 _downPos, _lastMouse;
+    float _feedbackUntil;
 
     readonly List<GameObject> _owned = new List<GameObject>();
     readonly List<Material> _mats = new List<Material>();
     readonly GameObject[] _stageRoots = new GameObject[StageCount];
+    readonly Vector3[] _targetPos = new Vector3[StageCount];   // 相对 stage root 的本地坐标
 
     Camera _cam;
     Canvas _canvas;
-    Text _tagText, _rulerText, _titleText, _questionText, _feedbackText, _hintText, _topRightText;
-    Text _questionLabelText, _scopeText, _schematicText, _moleculeNote, _enterButtonText;
+    Text _tagText, _rulerText, _titleText, _captionText, _promptText, _feedbackText, _hintText, _topRightText;
+    Text _scopeText, _moleculeNote, _enterButtonText;
     Button _enterButton;
-    readonly Text[] _optionTexts = new Text[4];
-    readonly Button[] _optionButtons = new Button[4];
     Image _fadeImg;
-    int _optionCount;
+    LineRenderer _ring;
     bool _tornDown;
 
-    Material _solidMat;     // 不透明亮色：占位 3D
-    Material _alphaMat;     // 半透明（细胞膜外壳等）
+    Material _solidMat;
+    Material _alphaMat;
 
     static readonly Color ColBright = new Color(0.84f, 0.92f, 1f);
     static readonly Color ColDim = new Color(0.44f, 0.55f, 0.70f);
     static readonly Color ColAccent = new Color(1f, 0.82f, 0.40f);
     static readonly Color ColFeedbackIdle = new Color(0.52f, 0.66f, 0.86f);
     static readonly Color ColFeedbackWrong = new Color(1f, 0.60f, 0.45f);
-    static readonly Color ColFeedbackGood = new Color(0.55f, 1f, 0.72f);
 
     // ========================================================================
     //  生命周期
@@ -175,7 +187,7 @@ public class ScaleJourney : MonoBehaviour
         BuildCamera();
         BuildUi();
         BuildStages();
-        GoToStage(0, true, true);
+        GoToStage(0, true);
 
         if (VrRig.XrPresent && _cam != null) VrRig.Attach(_cam);
         if (VrRig.WorldUiEnabled && _canvas != null) VrRig.AttachCanvas(_canvas, 1200f, 675f, 0.0013f);
@@ -211,6 +223,7 @@ public class ScaleJourney : MonoBehaviour
         for (int i = 0; i < _stageRoots.Length; i++) _stageRoots[i] = null;
         _cam = null;
         _canvas = null;
+        _ring = null;
     }
 
     /// <summary>GameApp.ShowSelect / StartLevel 开头调用：无论怎么离开，先把这里清干净。</summary>
@@ -238,7 +251,7 @@ public class ScaleJourney : MonoBehaviour
         }
     }
 
-    /// <summary>ESC：回选关（GameApp 负责把选关 UI 重新打开）。</summary>
+    /// <summary>ESC：跳过开场，回选关。</summary>
     public void BackToSelect()
     {
         var app = App;
@@ -246,119 +259,185 @@ public class ScaleJourney : MonoBehaviour
         if (app != null) app.ShowSelect();
     }
 
-    void FinishToEgfr()
+    /// <summary>第 5 站：交接给选关页（开场走完）。</summary>
+    public bool FinishIntro()
     {
+        if (_phase != 0 || _stage != StageCount - 1) return false;
         var app = App;
         CloseInternal();
-        if (app != null) app.StartLevel(1);   // 现有 EGFR 关 = 1M17
+        if (app != null) app.ShowSelect();
+        return true;
     }
 
     // ========================================================================
-    //  输入
+    //  输入：拖拽转视角 / 滚轮缩放 / 点发光的目标
     // ========================================================================
 
     void Update()
     {
         if (I != this) return;
         StepTransition(Time.deltaTime);
+        UpdatePointer();
+        UpdateRing();
+        UpdateFeedbackTimer();
     }
 
     /// <summary>由 GameApp.Update 在 ScaleJourney.Active 时调用（它不能走自己的热键）。</summary>
     public void TickInput()
     {
         if (GameApp.KeyDown(KeyCode.Escape)) { BackToSelect(); return; }
-        if (_transiting) return;                 // 转场中吃掉输入，避免连按跳过阶段
+        if (_phase != 0) return;
 
-        // 第 5 站「对接」不是题：没有选项/对错，只有引导语和进入 EGFR 关的按钮。
-        if (_stage >= QuestionStageCount)
+        if (_stage >= PickStageCount)
         {
             if (GameApp.KeyDown(KeyCode.Return) || GameApp.KeyDown(KeyCode.KeypadEnter)
-                || GameApp.KeyDown(KeyCode.Space)) EnterDocking();
+                || GameApp.KeyDown(KeyCode.Space)) FinishIntro();
             return;
-        }
-
-        if (_awaitingContinue)
-        {
-            if (GameApp.KeyDown(KeyCode.Return) || GameApp.KeyDown(KeyCode.KeypadEnter)
-                || GameApp.KeyDown(KeyCode.Space)) Continue();
-            return;
-        }
-
-        for (int i = 0; i < _optionCount && i < 4; i++)
-        {
-            KeyCode alpha = i == 0 ? KeyCode.Alpha1 : i == 1 ? KeyCode.Alpha2
-                          : i == 2 ? KeyCode.Alpha3 : KeyCode.Alpha4;
-            KeyCode pad = i == 0 ? KeyCode.Keypad1 : i == 1 ? KeyCode.Keypad2
-                        : i == 2 ? KeyCode.Keypad3 : KeyCode.Keypad4;
-            if (GameApp.KeyDown(alpha) || GameApp.KeyDown(pad)) { Answer(i); break; }
         }
     }
 
-    /// <summary>答一题。错：不前进并给反馈；对：进入"等继续"。</summary>
-    public bool Answer(int option)
+    void UpdatePointer()
     {
-        if (_transiting || _awaitingContinue || option < 0 || option >= _optionCount) return false;
-        if (_stage < 0 || _stage >= QuestionStageCount) return false;
+        if (_phase != 0) { _hover = false; return; }
+        bool hasTarget = _stage >= 0 && _stage < PickStageCount;
+        Vector3 mp = Input.mousePosition;
+        _hover = hasTarget && ScreenIsOnTarget(mp);
 
-        if (option != Answers[_stage])
+        if (Input.GetMouseButtonDown(0)) { _downPos = mp; _lastMouse = mp; _drag = false; }
+        if (Input.GetMouseButton(0))
         {
-            if (_feedbackText != null)
+            if (!_drag && ((Vector2)mp - (Vector2)_downPos).sqrMagnitude > 36f) _drag = true;
+            if (_drag)
             {
-                _feedbackText.text = WrongFeedback[_stage];
-                _feedbackText.color = ColFeedbackWrong;
+                Vector2 d = (Vector2)mp - (Vector2)_lastMouse;
+                _yaw += d.x * 0.25f;
+                _pitch = Mathf.Clamp(_pitch - d.y * 0.18f, -55f, 55f);
+                ApplyOrbit();
             }
-            if (_hintText != null) _hintText.text = "按数字键 1–4 换个选项再试";
-            if (_optionTexts[option] != null) _optionTexts[option].color = new Color(1f, 0.62f, 0.5f);
+            _lastMouse = mp;
+        }
+        if (Input.GetMouseButtonUp(0))
+        {
+            bool wasDrag = _drag;
+            _drag = false;
+            if (!wasDrag && hasTarget) TryPickScreenPoint(mp);
+        }
+
+        float scroll = Input.mouseScrollDelta.y;
+        if (Mathf.Abs(scroll) > 0.0001f)
+        {
+            _zoom = Mathf.Clamp(_zoom * (1f - scroll * 0.08f), 0.58f, 1.15f);
+            ApplyOrbit();
+        }
+    }
+
+    void ApplyOrbit()
+    {
+        if (_cam == null || _stage < 0 || _stage >= StageCount) return;
+        float baseDist = Mathf.Abs(CameraPos[_stage].z);
+        Quaternion rot = Quaternion.Euler(_pitch, _yaw, 0f);
+        _cam.transform.rotation = rot;
+        _cam.transform.position = -(rot * Vector3.forward) * (baseDist * _zoom);
+    }
+
+    /// <summary>测试/辅助：这个屏幕点是不是落在当前阶段的目标上。</summary>
+    public bool ScreenIsOnTarget(Vector2 screenPoint)
+    {
+        if (_stage < 0 || _stage >= PickStageCount || _cam == null) return false;
+        Vector3 t = _cam.WorldToScreenPoint(TargetWorldPos);
+        if (t.z <= 0f) return false;
+        float r = Mathf.Max(HitRadiusPx, TargetRingPixelRadius() * 1.2f);
+        return ((Vector2)t - screenPoint).sqrMagnitude <= r * r;
+    }
+
+    float TargetRingPixelRadius()
+    {
+        if (_cam == null || _stage < 0 || _stage >= StageCount) return 0f;
+        float dist = Vector3.Distance(_cam.transform.position, TargetWorldPos);
+        return RingRadius[_stage] / Mathf.Max(0.01f, dist * Mathf.Tan(_cam.fieldOfView * 0.5f * Mathf.Deg2Rad))
+               * (Screen.height * 0.5f);
+    }
+
+    /// <summary>在这块屏幕上点一下：命中目标就进下一个尺度；点偏了给一句提示，不前进。</summary>
+    public bool TryPickScreenPoint(Vector2 screenPoint)
+    {
+        if (_phase != 0 || _stage < 0 || _stage >= PickStageCount) return false;
+        if (!ScreenIsOnTarget(screenPoint))
+        {
+            ShowFeedback("没点中 —— 朝那个发光的圈点一下");
             return false;
         }
+        return PickTarget();
+    }
 
-        _awaitingContinue = true;
+    /// <summary>直接"点中"当前目标（键盘 / 测试 / 截图用）。</summary>
+    public bool PickTarget()
+    {
+        if (_phase != 0 || _stage < 0 || _stage >= PickStageCount) return false;
+        if (_feedbackText != null) { _feedbackText.text = ""; _feedbackText.color = ColFeedbackIdle; }
+
+        if (!AnimEnv.On)
+        {
+            GoToStage(_stage + 1, true);
+            return true;
+        }
+
+        Vector3 wp = TargetWorldPos;
+        Vector3 cp = _cam.transform.position;
+        Vector3 dir = (wp - cp).normalized;
+        _fromPos = cp;
+        _fromFov = _cam.fieldOfView;
+        _toPos = wp - dir * 0.55f;
+        _toFov = 14f;
+        _phase = 1;
+        _phaseT = 0f;
+        _phaseDur = 0.9f;
+        _hover = false;
+        return true;
+    }
+
+    void ShowFeedback(string s)
+    {
         if (_feedbackText != null)
         {
-            _feedbackText.text = GoodFeedback[_stage];
-            _feedbackText.color = ColFeedbackGood;
+            _feedbackText.text = s;
+            _feedbackText.color = ColFeedbackWrong;
         }
-        if (_hintText != null) _hintText.text = "按 Enter / 空格继续";
-        if (_optionTexts[option] != null) _optionTexts[option].color = ColFeedbackGood;
-        return true;
+        _feedbackUntil = Time.time + 1.6f;
     }
 
-    /// <summary>答对后的"继续"。第 4 站答对继续后会到第 5 站「对接」；再到按钮交棒。</summary>
-    public bool Continue()
+    void UpdateFeedbackTimer()
     {
-        if (!_awaitingContinue || _transiting) return false;
-        if (_stage < 0 || _stage >= QuestionStageCount) return false;
-        _awaitingContinue = false;
-        GoToStage(_stage + 1, false, false);
-        return true;
-    }
-
-    /// <summary>第 5 站：交给现有 EGFR 关（1M17）。只在已经走到对接站且不在转场时生效。</summary>
-    public bool EnterDocking()
-    {
-        if (_transiting || _stage != StageCount - 1) return false;
-        FinishToEgfr();
-        return true;
+        if (_feedbackText == null || _feedbackText.text.Length == 0) return;
+        if (Time.time > _feedbackUntil)
+        {
+            _feedbackText.text = "";
+            _feedbackText.color = ColFeedbackIdle;
+        }
     }
 
     // ========================================================================
-    //  阶段切换 / 转场
+    //  阶段切换 / 镜头转场
     // ========================================================================
 
-    void GoToStage(int index, bool instant, bool initial)
+    void GoToStage(int index, bool instant)
     {
         if (index < 0 || index >= StageCount) return;
         if (_stage >= 0 && _stage < StageCount && _stage != index) _stageRoots[_stage].SetActive(false);
 
         _stage = index;
-        _awaitingContinue = false;
-        _transiting = false;
-        _fadeAlpha = 0f;
+        _phase = 0;
+        _phaseT = 0f;
+        _hover = false;
+        _yaw = 0f;
+        _pitch = 0f;
+        _zoom = 1f;
 
         var root = _stageRoots[index];
         if (root != null)
         {
             root.transform.localPosition = RootPos[index];
+            root.transform.localRotation = Quaternion.identity;
             root.transform.localScale = Vector3.one;
             root.SetActive(true);
         }
@@ -367,68 +446,89 @@ public class ScaleJourney : MonoBehaviour
 
         if (instant || !AnimEnv.On)
         {
-            // batchmode / AnimEnv.On=false：必须瞬时到位
             SnapToStage(index);
             ApplyFade();
+            UpdateRing();
             return;
         }
 
-        _transFrom = initial ? new Vector3(0f, 0f, CameraPos[index].z * 1.35f) : _cam.transform.position;
-        _transTo = CameraPos[index];
-        _transFromFov = initial ? 30f : _cam.fieldOfView;
-        _transToFov = 36f;
-        _transT = 0f;
-        _transDur = 1.5f;
-        _transiting = true;
-        _fadeAlpha = 0.90f;
-        if (root != null) root.transform.localScale = Vector3.one * 0.92f;
+        _phase = 2;                    // reveal：从稍远处推近 + 淡入
+        _phaseT = 0f;
+        _phaseDur = 1.15f;
+        _fromPos = CameraPos[index] + new Vector3(0f, 0f, -0.9f);
+        _toPos = CameraPos[index];
+        _fromFov = 28f;
+        _toFov = 36f;
+        _fadeAlpha = 0.92f;
+        if (root != null) root.transform.localScale = Vector3.one * 0.94f;
         if (_fadeImg != null) _fadeImg.gameObject.SetActive(true);
         ApplyFade();
+        UpdateRing();
     }
 
     void SnapToStage(int index)
     {
-        _transiting = false;
+        _phase = 0;
         if (_cam != null)
         {
             _cam.transform.position = CameraPos[index];
+            _cam.transform.rotation = Quaternion.identity;
             _cam.fieldOfView = 36f;
         }
-        if (_stageRoots[index] != null) _stageRoots[index].transform.localScale = Vector3.one;
+        var root = _stageRoots[index];
+        if (root != null) root.transform.localScale = Vector3.one;
         _fadeAlpha = 0f;
     }
 
-    /// <summary>1.2–2s 的"相机推近 + 淡入"。batchmode 不会走这里（GoToStage 直接 SnapToStage）。</summary>
+    /// <summary>推进转场（Update 里每帧调用；测试可手动 StepTransition(dt)）。</summary>
     public void StepTransition(float dt)
     {
-        if (!_transiting) return;
-        _transT += dt;
-        float t = Mathf.Clamp01(_transT / _transDur);
-        float e = AnimEase.OutCubic(t);
-        float f = AnimEase.Smooth(t);
+        if (_phase == 0) return;
+        _phaseT += dt;
+        float t = Mathf.Clamp01(_phaseT / _phaseDur);
 
+        if (_phase == 1)
+        {
+            // dive：镜头扎进点击的目标，视野收窄，画面压暗
+            float e = AnimEase.InCubic(t);
+            if (_cam != null)
+            {
+                _cam.transform.position = Vector3.LerpUnclamped(_fromPos, _toPos, e);
+                _cam.fieldOfView = Mathf.LerpUnclamped(_fromFov, _toFov, e);
+            }
+            _fadeAlpha = e * 0.92f;
+            ApplyFade();
+            if (t >= 1f)
+            {
+                _fadeAlpha = 0.92f;
+                ApplyFade();
+                GoToStage(_stage + 1, false);
+            }
+            return;
+        }
+
+        // reveal：新尺度从稍远处推近，幕布淡出
+        float o = AnimEase.OutCubic(t);
+        float f = AnimEase.Smooth(t);
         if (_cam != null)
         {
-            _cam.transform.position = Vector3.LerpUnclamped(_transFrom, _transTo, e);
-            _cam.fieldOfView = Mathf.LerpUnclamped(_transFromFov, _transToFov, e);
+            _cam.transform.position = Vector3.LerpUnclamped(_fromPos, _toPos, o);
+            _cam.fieldOfView = Mathf.LerpUnclamped(_fromFov, _toFov, o);
         }
         var root = _stageRoots[_stage];
-        if (root != null) root.transform.localScale = Vector3.one * Mathf.LerpUnclamped(0.92f, 1f, e);
-
-        _fadeAlpha = Mathf.LerpUnclamped(0.90f, 0f, f);
+        if (root != null) root.transform.localScale = Vector3.one * Mathf.LerpUnclamped(0.94f, 1f, o);
+        _fadeAlpha = Mathf.LerpUnclamped(0.92f, 0f, f);
         ApplyFade();
 
         if (t >= 1f)
         {
-            _transiting = false;
-            if (_cam != null)
-            {
-                _cam.transform.position = _transTo;
-                _cam.fieldOfView = _transToFov;
-            }
+            _phase = 0;
+            if (_cam != null) { _cam.transform.position = _toPos; _cam.fieldOfView = _toFov; }
             if (root != null) root.transform.localScale = Vector3.one;
             _fadeAlpha = 0f;
             ApplyFade();
+            if (_fadeImg != null) _fadeImg.gameObject.SetActive(false);
+            UpdateRing();
         }
     }
 
@@ -443,7 +543,7 @@ public class ScaleJourney : MonoBehaviour
     }
 
     // ========================================================================
-    //  UI
+    //  UI：左下角标题 + 顶部尺度尺 + 底部一句「点哪」；没有选项按钮。
     // ========================================================================
 
     static Vector2 TL = new Vector2(0f, 1f);
@@ -506,20 +606,18 @@ public class ScaleJourney : MonoBehaviour
         var scaler = canvasGo.AddComponent<CanvasScaler>();
         scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
         scaler.referenceResolution = new Vector2(1280f, 720f);
-        // 这套版式以 1280 宽为基准：按宽度适配。batchmode 屏幕只有 640×480，
-        // 若用 0.5 的 match，画布会变成 1108×831，右缘的 1096 框会出界。
         scaler.matchWidthOrHeight = 0f;
         canvasGo.AddComponent<GraphicRaycaster>();
         var root = canvasGo.transform;
 
-        UiSkin.Vignette(root, 0.42f);    // 第一层：四角压暗
+        UiSkin.Vignette(root, 0.42f);
 
         _tagText = MakeText("ScaleTag", root, TL, new Vector2(92f, -26f), new Vector2(620f, 24f),
                             15, ColDim, TextAnchor.MiddleLeft);
 
         _topRightText = MakeText("ScaleEscHint", root, TR, new Vector2(-92f, -26f), new Vector2(320f, 24f),
                                  15, ColDim, TextAnchor.MiddleRight);
-        _topRightText.text = "ESC 返回选关";
+        _topRightText.text = "ESC 跳过 · 进入选关";
 
         // 常驻口径：这一行必须在每一站都能看到。
         _scopeText = MakeText("ScaleScope", root, new Vector2(0.5f, 1f), new Vector2(0f, -26f),
@@ -530,94 +628,50 @@ public class ScaleJourney : MonoBehaviour
                               22, ColBright, TextAnchor.MiddleCenter);
         _rulerText.supportRichText = true;
 
-        _titleText = MakeText("ScaleTitle", root, TL, new Vector2(92f, -110f), new Vector2(600f, 78f),
+        _titleText = MakeText("ScaleTitle", root, TL, new Vector2(92f, -110f), new Vector2(760f, 78f),
                               54, ColBright, TextAnchor.UpperLeft);
         _titleText.fontStyle = FontStyle.Bold;
 
-        // 标题下的小横线（装饰，不可见就罢了）
+        // 标题下的小横线
         var line = new GameObject("ScaleTitleRule", typeof(RectTransform));
         Own(line);
         var lrt = (RectTransform)line.transform;
         lrt.SetParent(root, false);
         lrt.anchorMin = lrt.anchorMax = TL; lrt.pivot = TL;
-        lrt.anchoredPosition = new Vector2(92f, -196f);
+        lrt.anchoredPosition = new Vector2(92f, -186f);
         lrt.sizeDelta = new Vector2(66f, 4f);
         var limg = line.AddComponent<Image>();
         limg.color = new Color(1f, 0.82f, 0.40f, 0.85f);
         limg.raycastTarget = false;
 
-        // 示意角标：只在 2（细胞）/ 3（膜上 EGFR）显示。
-        _schematicText = MakeText("ScaleSchematic", root, TL, new Vector2(92f, -214f),
-                                  new Vector2(120f, 24f), 14, ColAccent, TextAnchor.UpperLeft);
-        _schematicText.text = SchematicTag;
-        _schematicText.gameObject.SetActive(false);
+        _captionText = MakeText("ScaleCaption", root, TL, new Vector2(92f, -198f),
+                                new Vector2(980f, 26f), 17, ColDim, TextAnchor.UpperLeft);
 
-        // ---------- 右侧问题卡片 ----------
-        var panelGo = new GameObject("ScalePanel", typeof(RectTransform));
-        Own(panelGo);
-        var prt = (RectTransform)panelGo.transform;
-        prt.SetParent(root, false);
-        prt.anchorMin = prt.anchorMax = TR;
-        prt.pivot = TR;
-        prt.anchoredPosition = new Vector2(-92f, -140f);
-        prt.sizeDelta = new Vector2(470f, 500f);
-        var pimg = panelGo.AddComponent<Image>();
-        pimg.color = new Color(0.030f, 0.045f, 0.072f, 0.90f);
-        UiSkin.Skin(panelGo, new Color(0.30f, 0.50f, 0.80f, 0.45f), 1.4f, true, 0.50f, 3f);
+        // ---- 底部：一句「点哪」+ 操作提示 ----
+        _promptText = MakeText("ScalePrompt", root, new Vector2(0.5f, 0f), new Vector2(0f, 102f),
+                               new Vector2(960f, 36f), 24, ColBright, TextAnchor.MiddleCenter);
 
-        var qLabel = MakeText("ScaleQuestionLabel", prt, TL, new Vector2(30f, -24f),
-                              new Vector2(406f, 20f), 13, ColAccent, TextAnchor.UpperLeft);
-        qLabel.text = "问题  ·  QUESTION";
-        _questionLabelText = qLabel;
+        _feedbackText = MakeText("ScaleFeedback", root, new Vector2(0.5f, 0f), new Vector2(0f, 70f),
+                                 new Vector2(960f, 26f), 17, ColFeedbackIdle, TextAnchor.MiddleCenter);
 
-        _questionText = MakeText("ScaleQuestion", prt, TL, new Vector2(30f, -52f),
-                                 new Vector2(406f, 100f), 24, ColBright, TextAnchor.UpperLeft);
-        _questionText.lineSpacing = 1.12f;
+        _hintText = MakeText("ScaleInputHint", root, new Vector2(0.5f, 0f), new Vector2(0f, 40f),
+                             new Vector2(1040f, 22f), 14, ColDim, TextAnchor.MiddleCenter);
+        _hintText.text = "拖动旋转视角 · 滚轮缩放 · 点击发光的目标继续";
 
-        for (int i = 0; i < 4; i++)
-        {
-            var bgo = new GameObject("ScaleOption" + i, typeof(RectTransform));
-            var brt = (RectTransform)bgo.transform;
-            brt.SetParent(prt, false);
-            brt.anchorMin = brt.anchorMax = TL; brt.pivot = TL;
-            brt.anchoredPosition = new Vector2(30f, -(160f + i * 64f));
-            brt.sizeDelta = new Vector2(406f, 54f);
+        _moleculeNote = MakeText("ScaleMoleculeNote", root, new Vector2(0f, 0f), new Vector2(92f, 12f),
+                                 new Vector2(760f, 20f), 13, ColDim, TextAnchor.LowerLeft);
+        _moleculeNote.text = MoleculeNote;
+        _moleculeNote.gameObject.SetActive(false);
 
-            var bimg = bgo.AddComponent<Image>();
-            bimg.sprite = UiSkin.Round;
-            bimg.type = Image.Type.Sliced;
-            bimg.color = new Color(0.085f, 0.13f, 0.20f, 0.96f);
-            bimg.raycastTarget = true;
-
-            var btn = bgo.AddComponent<Button>();
-            btn.targetGraphic = bimg;
-            var cb = btn.colors;
-            cb.normalColor = Color.white;
-            cb.highlightedColor = new Color(1.55f, 1.65f, 1.85f, 1f);
-            cb.pressedColor = new Color(0.80f, 0.95f, 1.15f, 1f);
-            cb.selectedColor = Color.white;
-            cb.disabledColor = new Color(0.6f, 0.6f, 0.6f, 0.6f);
-            cb.fadeDuration = 0.08f;
-            btn.colors = cb;
-            var nav = btn.navigation; nav.mode = Navigation.Mode.None; btn.navigation = nav;
-
-            var label = MakeStretchText("Label", brt, 18f, 18f, 0f, 0f, 22,
-                                        new Color(0.84f, 0.90f, 1f), TextAnchor.MiddleLeft);
-            label.horizontalOverflow = HorizontalWrapMode.Wrap;
-            label.verticalOverflow = VerticalWrapMode.Truncate;
-            _optionTexts[i] = label;
-            _optionButtons[i] = btn;
-            int idx = i;
-            btn.onClick.AddListener(() => Answer(idx));
-        }
-
-        // 第 5 站「对接」的交接按钮：复用选项的样式，位置放在第一行选项处。
-        var ego = new GameObject("ScaleEnterEgfr", typeof(RectTransform));
+        // ---- 第 5 站「对接」的交接按钮 ----
+        var ego = new GameObject("ScaleEnter", typeof(RectTransform));
+        Own(ego);
         var ert = (RectTransform)ego.transform;
-        ert.SetParent(prt, false);
-        ert.anchorMin = ert.anchorMax = TL; ert.pivot = TL;
-        ert.anchoredPosition = new Vector2(30f, -160f);
-        ert.sizeDelta = new Vector2(406f, 54f);
+        ert.SetParent(root, false);
+        ert.anchorMin = ert.anchorMax = new Vector2(0.5f, 0f);
+        ert.pivot = new Vector2(0.5f, 0f);
+        ert.anchoredPosition = new Vector2(0f, 44f);
+        ert.sizeDelta = new Vector2(300f, 46f);
         var eimg = ego.AddComponent<Image>();
         eimg.sprite = UiSkin.Round;
         eimg.type = Image.Type.Sliced;
@@ -636,24 +690,11 @@ public class ScaleJourney : MonoBehaviour
         var enav = ebtn.navigation; enav.mode = Navigation.Mode.None; ebtn.navigation = enav;
         _enterButtonText = MakeStretchText("Label", ert, 18f, 18f, 0f, 0f, 22,
                                            new Color(0.72f, 1f, 0.84f), TextAnchor.MiddleCenter);
-        _enterButtonText.text = DockButton;
+        _enterButtonText.text = EnterLabel;
         _enterButtonText.fontStyle = FontStyle.Bold;
         _enterButton = ebtn;
-        ebtn.onClick.AddListener(() => EnterDocking());
+        ebtn.onClick.AddListener(() => FinishIntro());
         ego.SetActive(false);
-
-        _feedbackText = MakeText("ScaleFeedback", prt, TL, new Vector2(30f, -422f),
-                                 new Vector2(406f, 30f), 18, ColFeedbackIdle, TextAnchor.MiddleLeft);
-
-        _hintText = MakeText("ScaleInputHint", prt, TL, new Vector2(30f, -456f),
-                             new Vector2(406f, 22f), 13, ColDim, TextAnchor.MiddleLeft);
-        _hintText.text = "按数字键 1–4 或点击选项作答";
-
-        // 仅 3/4/5 站显示：结构诚实说明。
-        _moleculeNote = MakeText("ScaleMoleculeNote", root, new Vector2(0f, 0f), new Vector2(92f, 46f),
-                                 new Vector2(760f, 22f), 14, ColDim, TextAnchor.MiddleLeft);
-        _moleculeNote.text = MoleculeNote;
-        _moleculeNote.gameObject.SetActive(false);
 
         // 整屏淡入幕：最后创建 → 盖在最上层
         var fgo = new GameObject("ScaleFade", typeof(RectTransform));
@@ -682,39 +723,80 @@ public class ScaleJourney : MonoBehaviour
 
     void RefreshStageUi(int index)
     {
-        if (_tagText != null) _tagText.text = "尺度之旅  ·  SCALE JOURNEY  ·  " + (index + 1).ToString("00") + " / 06";
+        bool docking = index >= PickStageCount;
+        if (_tagText != null) _tagText.text = "序章 · 尺度之旅  ·  " + (index + 1).ToString("00") + " / 06";
         if (_rulerText != null) _rulerText.text = RulerMarkup(index);
         if (_titleText != null) _titleText.text = Titles[index];
-        bool docking = index >= QuestionStageCount;
-        if (_questionText != null) _questionText.text = docking ? DockGuide : Questions[index];
-        if (_questionLabelText != null) _questionLabelText.text = docking ? "下一步  ·  NEXT" : "问题  ·  QUESTION";
+        if (_captionText != null)
+        {
+            _captionText.text = Captions[index];
+            _captionText.gameObject.SetActive(Captions[index].Length > 0);
+        }
+        if (_promptText != null) _promptText.text = docking ? DockGuide : Prompts[index];
         if (_feedbackText != null)
         {
             _feedbackText.text = "";
             _feedbackText.color = ColFeedbackIdle;
+            _feedbackText.gameObject.SetActive(!docking);   // 第 5 站让位给「进入选关」按钮
         }
         if (_hintText != null)
-            _hintText.text = docking ? "按 Enter / 空格或点击按钮进入 EGFR 关" : "按数字键 1–4 或点击选项作答";
-        if (_schematicText != null)
-            _schematicText.gameObject.SetActive(index == 2 || index == 3);
-        if (_moleculeNote != null)
-            _moleculeNote.gameObject.SetActive(index >= 3);
-        if (_enterButton != null)
-            _enterButton.gameObject.SetActive(docking);
-
-        _optionCount = docking ? 0 : Options[index].Length;
-        for (int i = 0; i < 4; i++)
         {
-            bool show = i < _optionCount;
-            if (_optionButtons[i] != null) _optionButtons[i].gameObject.SetActive(show);
-            if (!show) continue;
-            if (_optionTexts[i] != null)
-            {
-                _optionTexts[i].text = (i + 1) + "     " + Options[index][i];
-                _optionTexts[i].color = new Color(0.84f, 0.90f, 1f);
-            }
+            _hintText.gameObject.SetActive(!docking);
+            _hintText.text = docking ? "" : "拖动旋转视角 · 滚轮缩放 · 点击发光的目标继续";
         }
+        if (_moleculeNote != null) _moleculeNote.gameObject.SetActive(index >= 3);
+        if (_enterButton != null) _enterButton.gameObject.SetActive(docking);
+        if (_enterButtonText != null) _enterButtonText.text = EnterLabel;
+        _hover = false;
     }
+
+    // ---- 3D 目标光环：始终面向相机的圆环 + 悬停变亮 / 呼吸 ----
+
+    void BuildRing()
+    {
+        var go = Own(new GameObject("ScaleTargetRing"));
+        _ring = go.AddComponent<LineRenderer>();
+        _ring.useWorldSpace = true;
+        _ring.loop = true;
+        _ring.positionCount = 64;
+        _ring.widthMultiplier = 0.03f;
+        _ring.numCapVertices = 2;
+        _ring.numCornerVertices = 2;
+        _ring.alignment = LineAlignment.View;
+        _ring.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+        _ring.receiveShadows = false;
+        _ring.textureMode = LineTextureMode.Stretch;
+        var m = MakeMat("Sprites/Default", true);
+        if (m != null) _ring.sharedMaterial = m;
+        _ring.startColor = ColAccent;
+        _ring.endColor = ColAccent;
+        _ring.enabled = false;
+    }
+
+    void UpdateRing()
+    {
+        if (_ring == null) return;
+        bool show = _stage >= 0 && _stage < PickStageCount && _phase != 1 && _cam != null;
+        if (_ring.enabled != show) _ring.enabled = show;
+        if (!show) return;
+
+        float pulse = 1f + 0.06f * Mathf.Sin(Time.unscaledTime * 2.6f);
+        float rad = RingRadius[_stage] * pulse * (_hover ? 1.12f : 1f);
+        Vector3 c = TargetWorldPos;
+        Transform ct = _cam.transform;
+        int n = _ring.positionCount;
+        for (int i = 0; i < n; i++)
+        {
+            float a = (i / (float)n) * Mathf.PI * 2f;
+            Vector3 p = c + (ct.right * Mathf.Cos(a) + ct.up * Mathf.Sin(a)) * rad;
+            _ring.SetPosition(i, p);
+        }
+        Color col = _hover ? new Color(1f, 0.97f, 0.80f, 1f) : new Color(1f, 0.82f, 0.40f, 0.90f);
+        _ring.startColor = col;
+        _ring.endColor = col;
+        _ring.widthMultiplier = _hover ? 0.045f : 0.03f;
+    }
+
 
     // ========================================================================
     //  3D 场景
@@ -841,8 +923,10 @@ public class ScaleJourney : MonoBehaviour
                 Prim(PrimitiveType.Sphere, root.transform, "FallbackGlyph", Vector3.zero,
                      Vector3.one * 0.6f, new Color(0.4f, 0.7f, 1f));
             }
+            if (i == 4) _targetPos[4] = Vector3.zero;   // ATP 口袋已把配体质心归到原点
             root.SetActive(false);
         }
+        BuildRing();
     }
 
     /// <summary>有 Resources/Scale/xxx 就用它（按包围盒统一到目标高度并居中）；否则返回 null 用占位。</summary>
@@ -903,6 +987,8 @@ public class ScaleJourney : MonoBehaviour
                 Debug.Log("ScaleJourney: body+lung aligned; body=" + BoundsOf(res).ToString("F2")
                           + " lungCenter=" + BoundsOf(lung).center.ToString("F2"));
             }
+            _targetPos[0] = lung != null ? t.InverseTransformPoint(BoundsOf(lung).center)
+                                         : new Vector3(0f, 0.30f, 0f);
             return;   // 有真人体模型就不造占位骨架
         }
 
@@ -928,6 +1014,7 @@ public class ScaleJourney : MonoBehaviour
         // 脚下一圈微光（半透明扁球）
         Prim(PrimitiveType.Sphere, t, "BodyHalo", new Vector3(0f, -0.875f, 0f),
              new Vector3(1.30f, 0.025f, 1.30f), new Color(0.35f, 0.65f, 1f, 0.30f), true);
+        _targetPos[0] = new Vector3(0f, 0.12f, 0f);
     }
 
     static Bounds BoundsOf(GameObject go)
@@ -966,7 +1053,17 @@ public class ScaleJourney : MonoBehaviour
     void BuildLung(Transform t)
     {
         var res = TryResource("Scale/lung", t, 1.25f);
-        if (res != null) return;
+        if (res != null)
+        {
+            // 真肺模型上没有"肿瘤"——补一个示意结节，作为要点的目标。
+            Bounds b = BoundsOf(res);
+            Vector3 tp = b.center + new Vector3(b.extents.x * 0.52f, b.extents.y * 0.22f, b.extents.z * 0.62f);
+            Prim(PrimitiveType.Sphere, t, "Tumor", tp, Vector3.one * 0.11f, new Color(1f, 0.88f, 0.42f));
+            Prim(PrimitiveType.Sphere, t, "TumorHalo", tp, Vector3.one * 0.26f,
+                 new Color(1f, 0.80f, 0.30f, 0.22f), true);
+            _targetPos[1] = t.InverseTransformPoint(tp);
+            return;
+        }
 
         Color lobe = new Color(1f, 0.45f, 0.55f);
         Color lobe2 = new Color(1f, 0.55f, 0.64f);
@@ -985,6 +1082,7 @@ public class ScaleJourney : MonoBehaviour
         Prim(PrimitiveType.Sphere, t, "Tumor", new Vector3(0.31f, -0.12f, 0.21f), Vector3.one * 0.15f, tumor);
         Prim(PrimitiveType.Sphere, t, "TumorHalo", new Vector3(0.31f, -0.12f, 0.21f),
              Vector3.one * 0.25f, new Color(1f, 0.80f, 0.3f, 0.20f), true);
+        _targetPos[1] = new Vector3(0.31f, -0.12f, 0.21f);
     }
 
     // ---- 2 细胞 ----
@@ -1011,6 +1109,7 @@ public class ScaleJourney : MonoBehaviour
         float[] cr = { 0.13f, 0.15f, 0.11f, 0.10f, 0.09f, 0.10f };
         for (int i = 0; i < cp.Length; i++)
             Prim(PrimitiveType.Sphere, t, "Organelle" + i, cp[i], Vector3.one * cr[i], cx[i]);
+        _targetPos[2] = new Vector3(0.04f, 0.02f, 0f);
     }
 
     // ---- 3 膜上 EGFR ----
@@ -1045,6 +1144,7 @@ public class ScaleJourney : MonoBehaviour
         Prim(PrimitiveType.Sphere, t, "KinaseDomain", new Vector3(0f, -0.34f, 0f), new Vector3(0.38f, 0.26f, 0.28f), kinase);
         Prim(PrimitiveType.Sphere, t, "ATP_Site", new Vector3(0.09f, -0.33f, 0.14f), Vector3.one * 0.10f,
              new Color(1f, 0.95f, 0.68f));
+        _targetPos[3] = new Vector3(0.09f, -0.33f, 0.14f);
     }
 
     // ---- 4 ATP 口袋（1M17）----

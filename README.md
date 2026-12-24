@@ -1,9 +1,9 @@
 # HandDock — VR 分子对接工作台
 
-> 元宇宙技术与应用 · 课程大作业 · v0.3
+> 元宇宙技术与应用 · 课程大作业 · v0.4
 > 把药物分子放进靶点口袋，看它到底合不合适。
 
-**仓库**：https://github.com/3179921437-maker/handdock ｜ **版本**：`v0.3.0`
+**仓库**：https://github.com/3179921437-maker/handdock ｜ **版本**：`v0.4.0`
 
 **一句话**：全自动对接算法在"不知道往哪放"时成功率是 0/20，但人给一个大概正确的初值后，
 机器就能把它修到 2 埃以内（20/20）。HandDock 就是那个"让人给初值"的 VR 工作台。
@@ -14,12 +14,12 @@
 
 ### macOS（最快，双击即可）
 
-桌面的 `~/Desktop/HandDock 版本/` 文件夹里按版本放着快捷方式（如 `HandDock-v0.3.0.app`），双击进入选关界面。
+桌面的 `~/Desktop/HandDock 版本/` 文件夹里按版本放着快捷方式（如 `HandDock-v0.4.0.app`），双击进入选关界面。
 如果提示"无法验证开发者"：右键 → **打开** → 再点一次「打开」（只问一次）。
 
 或命令行：
 ```bash
-open UnityMolVR/Builds/Desktop/HandDock-v0.3.0.app
+open UnityMolVR/Builds/Desktop/HandDock-v0.4.0.app
 ```
 
 ### Windows
@@ -30,7 +30,7 @@ open UnityMolVR/Builds/Desktop/HandDock-v0.3.0.app
 ### 头显（PICO Neo 3 / Quest）
 
 ```bash
-adb install -r UnityMolVR/Builds/HandDock-v0.3.0.apk
+adb install -r UnityMolVR/Builds/HandDock-v0.4.0.apk
 ```
 
 > ⚠️ **VR 模式未在真实头显上验证过**（组内暂无设备）。代码路径已实现并通过几何/点击自检，
@@ -57,7 +57,7 @@ adb install -r UnityMolVR/Builds/HandDock-v0.3.0.apk
 | 运行时自检面板（FPS/批次/追踪） | `F1`（头显里是右手 `B`） |
 | 回选关 | `ESC` 或 `B` |
 | 选关 | `1`–`4` |
-| 选关页进入 **尺度之旅** | `5` |
+| 重看开场 **序章 · 尺度之旅** | `5`（启动即播；跳过按 `ESC`） |
 | 下一关（结果面板上） | `N` |
 | 截图 | `P` |
 
@@ -69,13 +69,15 @@ SARS-CoV-2 主蛋白酶（挑战，2400）→ 新冠病毒刺突蛋白（压力�
 按 `X` 两次可清空）。进关后按 `H` 可看**关键接触**：氢键用青色虚线标出，右上角同时给出
 氢键 / 疏水 / 冲突的计数（按 Vina 的同一套判据）。
 
-**尺度之旅（选关页按 `5`）** 是一条从器官到分子的六站路线：
+**开场 · 序章「尺度之旅」**（启动即播；`ESC` 可跳过，之后在选关页按 `5` 重看）不是单独的关卡，
+而是整个作品的入口：同一个 3D 场景，你站在 1.7 m 的人体前，**点击胸腔里发光的肺**，镜头就 dive
+到 10 cm 的肺；再点肺里发光的结节 → 细胞 → 膜上 EGFR → ATP 口袋 → 1M17 对接；走完自动进选关。
 
 `人体 ~1.7 m` → `肺 ~10 cm` → `细胞 ~10 μm` → `膜上 EGFR ~100 nm` → `ATP 口袋 ~2 nm` → `对接 Å`
 
-每站一道必须做的判断（先找到肺 → 癌变起源于哪类细胞 → 哪个蛋白过度活跃 → EGFR 哪一段负责
-磷酸转移 → erlotinib 结合在哪），答对才能继续放大，最后一站交棒给 EGFR 关（1M17 + AQ4）。
-文案与逐条依据见 `docs/scale-journey-science.md`。
+五站各只有一个动作「找到发光的结构并点它」（点偏不前进、有提示），没有选项题；每次点中都是
+镜头 dive（0.9 s，朝目标推进 + 收窄视野）→ 新尺度 reveal（1.15 s，0.82→1.0 弹出）→ 文案淡入。
+桌面可拖动旋转 / 滚轮缩放看模型。文案与逐条依据见 `docs/scale-journey-science.md`。
 
 **诚实口径**：人体 / 肺是真实解剖数据（Z-Anatomy，CC BY-SA 4.0，已减面改色）；分子是真实
 PDB 1M17 + erlotinib 共晶；**细胞层和膜上 EGFR 层是示意**（没有权威 3D 数据集）。界面常驻
@@ -123,9 +125,9 @@ cd UnityMolVR
 cd UnityMolVR
 U=/Applications/Unity/Unity.app/Contents/MacOS/Unity
 
-$U -batchmode -projectPath . -executeMethod BuildDesktop.Run -quit   # macOS → Builds/Desktop/HandDock-v0.3.0.app
-$U -batchmode -projectPath . -executeMethod BuildWindows.Run -quit   # Windows → Builds/Windows-v0.3.0/HandDock.exe
-$U -batchmode -projectPath . -executeMethod BuildApk.Run -quit       # Android → Builds/HandDock-v0.3.0.apk
+$U -batchmode -projectPath . -executeMethod BuildDesktop.Run -quit   # macOS → Builds/Desktop/HandDock-v0.4.0.app
+$U -batchmode -projectPath . -executeMethod BuildWindows.Run -quit   # Windows → Builds/Windows-v0.4.0/HandDock.exe
+$U -batchmode -projectPath . -executeMethod BuildApk.Run -quit       # Android → Builds/HandDock-v0.4.0.apk
 ```
 
 ---
@@ -159,7 +161,7 @@ molecular-docking-vr/
 | `Assets/Scripts/VinaScoring.cs` | **打分函数唯一真源**，与官方 Vina 误差 <1e-4 |
 | `Assets/Scripts/GameApp.cs` | 选关、关卡管理、结果面板、全局键位 |
 | `Assets/Scripts/DockingDemo.cs` | 一关的运行时（渲染/交互/判分/动画） |
-| `Assets/Scripts/ScaleJourney.cs` | 尺度之旅六站：3D 阶段、问题卡片、转场（选关页按 `5`） |
+| `Assets/Scripts/ScaleJourney.cs` | 开场「序章 · 尺度之旅」：启动即入的 3D 六站、点发光目标、dive→reveal 转场（选关页按 `5` 重看） |
 | `Assets/Scripts/MoleculeRenderer.cs` | Instanced 渲染（22812 原子 25 draw call） |
 | `Assets/Scripts/VrRig.cs` | XR 相机、双手、世界空间画布 |
 | `results/unity-loop-experiments.md` | 六组闭环实验的原始数据（PPT 的数据源） |

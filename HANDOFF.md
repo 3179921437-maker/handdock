@@ -1,6 +1,6 @@
 # 元宇宙课程大作业 —— VR 分子对接人机协同工具
 
-更新：2026-12-24 21:00 · DSH
+更新：2026-12-24 21:42 · DSH
 
 ## 目标
 开题已顺延到 **2027-01-05～07**（原 2026-12-10 取消），交付 **14 页 PPT**（按老师模板四段式：为什么做 / 做什么 /
@@ -834,3 +834,33 @@ https://github.com/settings/tokens 删掉**。SSH 已接管推送，删掉不影
 **下一步**：① 头显实机看尺度之旅转场（等设备）；② 考虑把 stage2/3 的示意体做得更精致（现在简单球/膜）；
 ③ 开题 PPT 补充「尺度之旅」页（等用户叫）；④ 把 `results/scale-preview/*.png` 与六站截图拷进
 `screenshots/` 并在 README 引用（可选）。
+
+
+### 2026-12-24 21:42 追加：v0.4.0 —— 开场 · 序章「尺度之旅」重做（启动即入 + 可交互 3D + dive/reveal）
+
+**用户反馈（21:00）**：「我按了 5 看了……我说的这个维度流程不是要做单独的"关卡"，而是直接整合进
+作品的整个开头流程里去。再就是做的很偏，这变成纯答题来的，太 low 了，肯定是那种一样的可交互
+场景啊之类的，然后加上牛逼的动画啊或者过渡啊什么的，那才是真的有水平的东西。」
+
+**重做后的交互**：
+- **启动即入**：`GameApp.IntroOnBoot = true` + `ShouldPlayIntro()`（有 `-skipintro` / `-autoshot` /
+  `-selftest-back` 参数不播；`Application.isPlaying` 才是「启动」，editmode 默认 `IntroForceInEditMode=false`
+  停在选关 —— 20 个现有测试不受影响）。`Boot()` 末尾 `StartScaleJourney()`。
+- **同一个 3D 场景、6 站 5 次点击**（无选项题、无对错反馈）：
+  0 人体·找肺 → 1 肺·癌变起点 → 2 细胞·生长信号 → 3 膜上 EGFR → 4 ATP 口袋 → 5 对接·1M17。
+  每站一枚发光目标（环 + 脉冲），**鼠标点中 3D 目标**（`TargetWorldPos` 投影 + 屏幕距离 46px 内命中；
+  `ScreenIsOnTarget` / `TryPickScreenPoint` / `PickTarget`）；可拖动旋转、滚轮缩放。
+- 点中：0.9 s 镜头 **dive**（朝目标推进，FOV 36°→25°）→ 1.15 s **reveal**（新 stage root 0.82→1.0）
+  → 文案淡入；`StepTransition(dt)` 驱动；转场中点击无效；点偏只给「没点中」提示不前进。
+- 第 5 站：`EnterButton`「进入选关」→ `GameApp.ShowSelect()`（不是直接 StartLevel(1)）；
+  `ESC` 随时跳过 → 选关；选关脚注「5 重看序章」，重入从阶段 0 开始。
+- 版面：顶栏 `ScaleTag` / `ScaleEscHint` / `ScaleScope`；`ScaleRuler`；`ScaleTitle`(+Rule)；`ScaleCaption`；
+  `ScalePrompt`；`ScaleFeedback`（第 5 站隐藏给按钮让位）；`ScaleInputHint`；`ScaleMoleculeNote`；`ScaleEnter`。
+- **`ScaleJourneyTest` 重写**（388 条 PASS）：editmode Boot 停选关 → 按 5 进入 → 点偏不前进 / 点中前进 →
+  六站标题/口径/示意边界 → dive/reveal 中段镜头/吃输入 → ESC / Enter → 禁用真资源 primitive 兜底 →
+  `IntroForceInEditMode` 测「启动即入」→ ESC 回选关；`CheckScaleLayout` 沿用 UiCheck 的溢出/重叠规则。
+- `ShotScale`：六站截图 + `/tmp/scale_dive_mid.png` / `scale_reveal_start.png` / `scale_reveal_mid.png`。
+- **回归**：`./run_tests.sh` → **20/20 PASS**（`Logs/regress/regress-20261224-213158.txt`）；
+  `ScaleJourneyTest` 8 s PASS。modlens 复核六站截图文案与版面正常、ring 可见。
+- **文档/版本**：bundleVersion 0.4.0；README / PRD §3.4 / CHANGELOG v0.4.0 / GOVERNANCE 行 / 使用说明 / TESTING。
+  build 与 release 完成后补数字：macOS 112,128,602 / Windows 89,660,874 / APK 31,314,939。
