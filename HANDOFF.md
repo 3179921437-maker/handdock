@@ -884,8 +884,9 @@ https://github.com/settings/tokens 删掉**。SSH 已接管推送，删掉不影
   核心回归 **20/20 PASS**（`Logs/regress/regress-20261224-220538.txt`）。
 - **版本号回收（用户要求）**：`bundleVersion 0.4.0 → 0.3.0`；重建三平台：
   macOS 112,128,602 B / Windows 89,660,874 B / APK 31,317,467 B（BuildReport 427,331,894）。
-  旧答题版存档 → `releases/_scrapped/v0.3.0-答题版/`；`releases/v0.4.0/` 删；tag v0.4.0 删；
-  tag v0.3.0 改指本次 commit；v0.3.0 归档重做。
+  旧答题版存档 → `releases/_scrapped/v0.3.0-答题版/`；`releases/v0.4.0/` 删；**本地** tag v0.4.0 已删；
+  tag v0.3.0 改指本次 commit（bb1c513）并已 force-with-lease 推送；v0.3.0 归档重做。
+  ⚠️ 远端仍留有 v0.4.0 tag（`git push origin :refs/tags/v0.4.0` 被安全策略拦，需用户手动跑）。
 - 旧构建（答题版/. v0.4.0）挪到 `/tmp/handdock_scrap_builds/`（临时，不交付）。
 
 **下一步**：① 等用户再跑一下开场，确认转视角→推进后不再空画面；② 头显到位后照 `docs/头显验收清单.md` 验

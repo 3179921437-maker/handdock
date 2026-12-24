@@ -32,7 +32,7 @@
   `ApplyOrbit()` 才看得见。现在 dive 会 `SlerpUnclamped` 朝目标转头、reveal 起止都把朝向复位为
   identity；`ScaleJourney.SetOrbit()` 供测试；`ScaleJourneyTest` 加 5b 段回归。
 - 版本号回收：用户定 **当前这一版仍叫 v0.3.0**；此前答题版尺度之旅（原 v0.3.0）作废 →
-  `releases/_scrapped/v0.3.0-答题版/`；v0.4.0 中间编号作废，tag 删除。
+  `releases/_scrapped/v0.3.0-答题版/`；v0.4.0 中间编号作废（本地 tag 已删；远端 tag 待用户手动 `git push origin :refs/tags/v0.4.0`）。
 
 ### Tests
 
