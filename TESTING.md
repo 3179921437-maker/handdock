@@ -221,7 +221,7 @@ git tag -n1                # 看版本标签
 构建产物不进 git（`.gitignore` 排除），通过 zip 分发：
 - `UnityMolVR/HandDock-Windows-动画版.zip`（36.9 MB）
 - `UnityMolVR/Builds/HandDock.apk`（43.5 MB）
-- `~/Desktop/HandDock.app`（macOS，符号链接指向 `Builds/Desktop/`）
+- `~/Desktop/HandDock-v0.2.0.app`（macOS，符号链接指向 `Builds/Desktop/HandDock-v0.2.0.app`）
 
 ---
 

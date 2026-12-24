@@ -687,7 +687,7 @@ https://github.com/settings/tokens 删掉**。SSH 已接管推送，删掉不影
 2. 跑 `./run_tests.sh` 或至少 `UiCheck` + `FlowTest`
 3. 三条 `Build*.Run` 出包 → `Builds/` 根下会多一组新版本名文件 → **手动删掉旧的那组**
 4. `ditto -c -k --keepParent` 打 macOS zip、`zip -qrX` 打 Windows zip（**别用 `ditto --sequesterRsrc`**）
-5. 同步 `~/Desktop/`，删旧包
+5. 同步 `~/Desktop/`，删旧包。**桌面快捷方式名必须带版本号**：`~/Desktop/HandDock-v<版本>.app`（例：`HandDock-v0.2.0.app`）；不要用 `HandDock.app`，否则 Finder 重名会生成 `HandDock 2.app`，用户分不清哪个是哪个（2026-12-24 用户明确要求：「保留也是可以的，但是要明确版本」）
 
 ---
 
