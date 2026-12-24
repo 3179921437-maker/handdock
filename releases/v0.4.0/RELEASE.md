@@ -1,6 +1,6 @@
 # HandDock v0.4.0 — 2026-12-24
 
-- **tag**：`v0.4.0`（commit __HASH__）
+- **tag**：`v0.4.0`（commit 9875a1a）
 - **主题**：**开场 · 序章「尺度之旅」重做** —— 启动即入的可交互 3D 开场（点击发光目标 → dive → reveal），不是答题关卡
 - **版本号来源**：`UnityMolVR/ProjectSettings/ProjectSettings.asset` 的 `bundleVersion: 0.4.0`
 
