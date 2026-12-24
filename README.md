@@ -1,9 +1,9 @@
 # HandDock — VR 分子对接工作台
 
-> 元宇宙技术与应用 · 课程大作业 · v0.2
+> 元宇宙技术与应用 · 课程大作业 · v0.3
 > 把药物分子放进靶点口袋，看它到底合不合适。
 
-**仓库**：https://github.com/3179921437-maker/handdock ｜ **版本**：`v0.2.0`
+**仓库**：https://github.com/3179921437-maker/handdock ｜ **版本**：`v0.3.0`
 
 **一句话**：全自动对接算法在"不知道往哪放"时成功率是 0/20，但人给一个大概正确的初值后，
 机器就能把它修到 2 埃以内（20/20）。HandDock 就是那个"让人给初值"的 VR 工作台。
@@ -14,12 +14,12 @@
 
 ### macOS（最快，双击即可）
 
-桌面的 `~/Desktop/HandDock 版本/` 文件夹里按版本放着快捷方式（如 `HandDock-v0.2.0.app`），双击进入选关界面。
+桌面的 `~/Desktop/HandDock 版本/` 文件夹里按版本放着快捷方式（如 `HandDock-v0.3.0.app`），双击进入选关界面。
 如果提示"无法验证开发者"：右键 → **打开** → 再点一次「打开」（只问一次）。
 
 或命令行：
 ```bash
-open UnityMolVR/Builds/Desktop/HandDock-v0.2.0.app
+open UnityMolVR/Builds/Desktop/HandDock-v0.3.0.app
 ```
 
 ### Windows
@@ -30,7 +30,7 @@ open UnityMolVR/Builds/Desktop/HandDock-v0.2.0.app
 ### 头显（PICO Neo 3 / Quest）
 
 ```bash
-adb install -r UnityMolVR/Builds/HandDock-v0.2.0.apk
+adb install -r UnityMolVR/Builds/HandDock-v0.3.0.apk
 ```
 
 > ⚠️ **VR 模式未在真实头显上验证过**（组内暂无设备）。代码路径已实现并通过几何/点击自检，
@@ -57,6 +57,7 @@ adb install -r UnityMolVR/Builds/HandDock-v0.2.0.apk
 | 运行时自检面板（FPS/批次/追踪） | `F1`（头显里是右手 `B`） |
 | 回选关 | `ESC` 或 `B` |
 | 选关 | `1`–`4` |
+| 选关页进入 **尺度之旅** | `5` |
 | 下一关（结果面板上） | `N` |
 | 截图 | `P` |
 
@@ -67,6 +68,19 @@ SARS-CoV-2 主蛋白酶（挑战，2400）→ 新冠病毒刺突蛋白（压力�
 按 `T` 打开 **学习档案 · 监管台**：四关的提交次数、最好/最近 RMSD 与达标状态（只存本机，
 按 `X` 两次可清空）。进关后按 `H` 可看**关键接触**：氢键用青色虚线标出，右上角同时给出
 氢键 / 疏水 / 冲突的计数（按 Vina 的同一套判据）。
+
+**尺度之旅（选关页按 `5`）** 是一条从器官到分子的六站路线：
+
+`人体 ~1.7 m` → `肺 ~10 cm` → `细胞 ~10 μm` → `膜上 EGFR ~100 nm` → `ATP 口袋 ~2 nm` → `对接 Å`
+
+每站一道必须做的判断（先找到肺 → 癌变起源于哪类细胞 → 哪个蛋白过度活跃 → EGFR 哪一段负责
+磷酸转移 → erlotinib 结合在哪），答对才能继续放大，最后一站交棒给 EGFR 关（1M17 + AQ4）。
+文案与逐条依据见 `docs/scale-journey-science.md`。
+
+**诚实口径**：人体 / 肺是真实解剖数据（Z-Anatomy，CC BY-SA 4.0，已减面改色）；分子是真实
+PDB 1M17 + erlotinib 共晶；**细胞层和膜上 EGFR 层是示意**（没有权威 3D 数据集）。界面常驻
+「器官：真实解剖数据 · 细胞/膜：示意 · 分子：PDB 1M17 + erlotinib」。
+1M17 是野生型 EGFR 激酶结构域（671–998），**不是全长受体，也不是 L858R / 19del 突变体**。
 
 ---
 
@@ -97,7 +111,7 @@ SARS-CoV-2 主蛋白酶（挑战，2400）→ 新冠病毒刺突蛋白（压力�
 
 ```bash
 cd UnityMolVR
-./run_tests.sh          # 核心回归，16 项，约 2-3 分钟
+./run_tests.sh          # 核心回归，20 项，约 2-3 分钟
 ./run_tests.sh --list   # 看所有测试
 ```
 
@@ -109,9 +123,9 @@ cd UnityMolVR
 cd UnityMolVR
 U=/Applications/Unity/Unity.app/Contents/MacOS/Unity
 
-$U -batchmode -projectPath . -executeMethod BuildDesktop.Run -quit   # macOS → Builds/Desktop/HandDock-v0.2.0.app
-$U -batchmode -projectPath . -executeMethod BuildWindows.Run -quit   # Windows → Builds/Windows-v0.2.0/HandDock.exe
-$U -batchmode -projectPath . -executeMethod BuildApk.Run -quit       # Android → Builds/HandDock-v0.2.0.apk
+$U -batchmode -projectPath . -executeMethod BuildDesktop.Run -quit   # macOS → Builds/Desktop/HandDock-v0.3.0.app
+$U -batchmode -projectPath . -executeMethod BuildWindows.Run -quit   # Windows → Builds/Windows-v0.3.0/HandDock.exe
+$U -batchmode -projectPath . -executeMethod BuildApk.Run -quit       # Android → Builds/HandDock-v0.3.0.apk
 ```
 
 ---
@@ -125,9 +139,9 @@ molecular-docking-vr/
 ├── README.md                 ← 本文件
 ├── HANDOFF.md                ← 开发进度与踩坑记录（给接手的人）
 ├── UnityMolVR/               ← Unity 工程
-│   ├── Assets/Scripts/       ← 运行时（60 个 .cs，7600 行）
-│   ├── Assets/Editor/        ← 38 个自检入口 + 3 个出包入口
-│   ├── Assets/Resources/     ← 材质、字体（Noto Sans SC）
+│   ├── Assets/Scripts/       ← 运行时（27 个 .cs，约 7400 行）
+│   ├── Assets/Editor/        ← 47 个 Editor 脚本（31 个自检入口 + 出包 / 截图工具）
+│   ├── Assets/Resources/     ← 材质、字体（Noto Sans SC）、尺度之旅解剖模型（Scale/）
 │   ├── Packages/             ← 离线嵌入的 6 个 XR 包
 │   └── run_tests.sh          ← 统一回归入口
 ├── pipeline/                 ← 分子预处理（Python + micromamba 环境）
@@ -145,6 +159,7 @@ molecular-docking-vr/
 | `Assets/Scripts/VinaScoring.cs` | **打分函数唯一真源**，与官方 Vina 误差 <1e-4 |
 | `Assets/Scripts/GameApp.cs` | 选关、关卡管理、结果面板、全局键位 |
 | `Assets/Scripts/DockingDemo.cs` | 一关的运行时（渲染/交互/判分/动画） |
+| `Assets/Scripts/ScaleJourney.cs` | 尺度之旅六站：3D 阶段、问题卡片、转场（选关页按 `5`） |
 | `Assets/Scripts/MoleculeRenderer.cs` | Instanced 渲染（22812 原子 25 draw call） |
 | `Assets/Scripts/VrRig.cs` | XR 相机、双手、世界空间画布 |
 | `results/unity-loop-experiments.md` | 六组闭环实验的原始数据（PPT 的数据源） |
@@ -186,10 +201,11 @@ molecular-docking-vr/
 | **不是完整对接引擎** | 不实现构象搜索/柔性配体/溶剂化，是"人给初值 + 机器精修" |
 | **Windows 只在虚拟机验证** | Win11 ARM + Prism 模拟 x64，性能不代表真机 |
 | **不是科研模式** | 四关都是「有标准答案」的教学题（RMSD/BEST 直接可见），当前没有盲测/自定义体系入口 |
+| **尺度之旅的示意层** | 细胞 / 膜上 EGFR 层是自绘示意，没有真实 3D 数据（界面已标「示意」）；1M17 是野生型激酶域，不是全长、不是突变体 |
 
 ---
 
-## 可拓展前景：科研接口（v0.2 不做）
+## 可拓展前景：科研接口（v0.3 不做）
 
 现在四关都是**有标准答案**的教学题。同一套打分 / 能量分解 / 精修，从架构上可以这样长出
 「科研」分支（只是留了口子，**本版不实现**）：
@@ -201,7 +217,7 @@ molecular-docking-vr/
    Vina / 湿实验复核。
 
 诚实边界：本项目的打分是**刚体、无溶剂、无质子化**的经验函数，因此这条前景只能叫
-「位姿假设生成器」；**不能说 v0.2 已经能研发新药**。
+「位姿假设生成器」；**不能说 v0.3 已经能研发新药**。
 
 ---
 
@@ -221,6 +237,11 @@ molecular-docking-vr/
 | 6VXX | SARS-CoV-2 刺突蛋白（闭合构象），2.80 Å | Walls et al., *Cell* 181 (2020) 281–292 |
 
 PDB 数据文件在 **CC0 1.0 Universal** 下，鼓励注明原作者（[RCSB 使用政策](https://www.rcsb.org/pages/usage-policy)）。
+
+**尺度之旅的解剖模型**：人体（MuscularSystem100，683 个肌肉 mesh 合并减面）与肺（Visceral100 五叶合并减面）
+取自 [Z-Anatomy](https://github.com/LluisV/Z-Anatomy)（PC-Version），**CC BY-SA 4.0** ——
+署名：Lluís Vinent Juanico（Z-Anatomy；其他贡献者 Gauthier Kervyn）。已做裁剪、减面与改色，衍生作品
+同以 CC BY-SA 4.0 共享。详见 `results/scale-assets.md`。
 
 | 资源 | 许可 | 出处 |
 |---|---|---|
@@ -260,5 +281,7 @@ HUD 上的分数是 AutoDock Vina 近似打分函数的**相对值**，不是实
 | 版本变化 | `CHANGELOG.md` |
 | 版本存档 / 回退旧版 | `releases/README.md` |
 | 怎么玩 | `docs/使用说明.md` |
+| 尺度之旅的科学依据与来源 | `docs/scale-journey-science.md` |
+| 解剖资产的来源 / 许可 / 数字 | `results/scale-assets.md` |
 | 实测数据 | `results/` |
 | 开题汇报材料 | `build/开题汇报-HandDock.pptx` + `build/开题汇报讲稿.md` |

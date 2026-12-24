@@ -1,0 +1,80 @@
+{
+  "image": "/Users/redz/Documents/deepseek-harness/default-workspace/molecular-docking-vr/results/scale-preview/body.png",
+  "provider": "openai",
+  "result": {
+    "summary": "The image displays a 3D rendered model of a humanoid figure against a plain light gray background. The figure is standing upright and appears to be a complete body from head to feet. Distinct features include a head with sculpted facial details, a defined torso, both arms extending to hands with visible fingers, and both legs extending to feet. The surface has a rough, sculpted texture typical of a modeling or sculpting phase. There are no obvious missing limbs, floating debris, or severe structural breaks, indicating it is a complete human body model in a standing pose.",
+    "ocr": {
+      "full_text": "",
+      "lines": []
+    },
+    "layout": {
+      "regions": [
+        {
+          "type": "image",
+          "reading_order": 1,
+          "text": "3D humanoid model"
+        }
+      ]
+    },
+    "semantics": {
+      "scene": "3D model viewport / render preview",
+      "intent": "Evaluation of a 3D humanoid model's completeness, pose, and structure",
+      "entities": [
+        {
+          "name": "Humanoid model",
+          "type": "3D object",
+          "evidence": "Central figure in the image"
+        }
+      ],
+      "relations": [
+        {
+          "subject": "Humanoid model",
+          "predicate": "is standing",
+          "object": "upright"
+        }
+      ]
+    },
+    "visual": {
+      "dominant_colors": [
+        "gray",
+        "light gray"
+      ],
+      "style": "3D modeling viewport, clay/sculpted material",
+      "notes": [
+        "Standing pose with arms slightly away from the body",
+        "Complete limbs: head, torso, two arms, two legs",
+        "Rough, sculpted surface texture",
+        "No visible floating debris or missing parts"
+      ]
+    },
+    "uncertainty": []
+  },
+  "meta": {
+    "generatedAt": "2026-12-24T11:32:38.774Z",
+    "model": "qwen3.8-flash",
+    "conversationId": null,
+    "durationSeconds": 11.989,
+    "usage": {
+      "prompt_tokens": 1786,
+      "total_tokens": 2796,
+      "completion_tokens": 1010,
+      "prompt_tokens_details": {
+        "cached_tokens": 1536,
+        "image_tokens": 627,
+        "text_tokens": 1159
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 557,
+        "text_tokens": 452
+      }
+    },
+    "attempts": [
+      {
+        "provider": "openai",
+        "ok": true,
+        "durationSeconds": 11.989
+      }
+    ],
+    "warnings": []
+  }
+}

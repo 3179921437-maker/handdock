@@ -1,6 +1,6 @@
 # 元宇宙课程大作业 —— VR 分子对接人机协同工具
 
-更新：2026-12-24 12:50 · DSH
+更新：2026-12-24 21:00 · DSH
 
 ## 目标
 开题已顺延到 **2027-01-05～07**（原 2026-12-10 取消），交付 **14 页 PPT**（按老师模板四段式：为什么做 / 做什么 /
@@ -782,3 +782,55 @@ https://github.com/settings/tokens 删掉**。SSH 已接管推送，删掉不影
   解压回 `UnityMolVR/Builds/Desktop/HandDock-v0.1.0.app` 再建快捷方式（PlistBuddy 验版本号 0.1.0 / 0.2.0）。
 - 桌面根不再放单独的 `.app`。以后新版本也往这个文件夹里放 `HandDock-vX.Y.Z.app`。
 - 文档里 `~/Desktop/HandDock-v0.2.0.app` 的路径已全部改成 `~/Desktop/HandDock 版本/HandDock-v0.2.0.app`。
+
+
+### 2026-12-24 21:00 追加：v0.3.0 —— 「尺度之旅」（人体 → 肺 → 细胞 → 膜上 EGFR → ATP 口袋 → 1M17）
+
+**背景**：开题被老师点评「内容太浅薄 / 前景不明 / 面向群体不清 / 蛋白质模型真实吗」后，用户提出
+**大幅拓展**：一条从宏观到微观的尺度线（用户 m23805「必须得到大幅度的拓展」）。三组并行（团队）：
+
+- `scale-asset`：Z-Anatomy → Unity 解剖资产；`scale-science`：题目/文案/来源；`scale-engine`：ScaleJourney 框架。
+- 主代理：审阅整合、截图、文档、版本、构建。
+
+**交付**（v0.3.0）：
+
+- **入口**：选关页按 `5`（脚注已加「5 尺度之旅」）→ `GameApp.StartScaleJourney()`。
+  `ScaleJourney.Active` 期间 `GameApp.Update` 的全部热键让位给 `ScaleJourney.TickInput()`；
+  `ShowSelect`/`StartLevel` 开头先 `ScaleJourney.ForceClose()`。
+- **六站**（`Assets/Scripts/ScaleJourney.cs`，自建 Camera/灯/Canvas，ScreenSpaceOverlay）：
+  `0 人体 ~1.7 m`（人体·找肺）→ `1 肺 ~10 cm`（肺·癌变起点）→ `2 细胞 ~10 μm`（细胞·生长信号）→
+  `3 膜上 EGFR ~100 nm` → `4 ATP 口袋 ~2 nm` → `5 对接 · 1M17`（无选项，引导语「把 erlotinib 摆进
+  ATP 口袋。」→ Enter / 按钮 → `GameApp.StartLevel(1)`）。
+  - 每站尺标（当前尺度黄色高亮）+ 问题 + 3–4 个选项（`1`–`4` 或点击）+ 正误反馈；
+    答错不前进；答对后 `Enter`/空格 Continue。
+  - 常驻口径「器官：真实解剖数据 · 细胞/膜：示意 · 分子：PDB 1M17 + erlotinib」；stage 2/3 标「示意」；
+    stage 3–5 写「1M17 = 野生型 kinase domain（671–998），不是全长、不是突变体」。
+  - 动画：阶段间缩放 / 淡入（AnimEase，AnimEnv.On=false 时瞬时到位）。
+- **资产**：`Assets/Resources/Scale/body.fbx`（27,630 tris / 14,803 verts，1.70 m 肌肉人体，材质
+  BodyMuscle #D8C7B5）、`lung.fbx`（27,498 tris / 13,817 verts，五肺叶，LungLeft #E07A7A / LungRight
+  #6FA8DC）。来源 Z-Anatomy CC BY-SA 4.0（已裁剪/减面/改色，署名见 `results/scale-assets.md` 第 4 节）。
+  stage 0 把 lung 挂成 body 子物体（localPosition y≈1.299 的高亮）+ 真 body；stage 1 用真 lung；
+  stage 2–4 程序化示意体。`ScaleJourney.DisableModelResources` 可强制 primitive 兜底（测试用）。
+  构建脚本 `tools/scale-assets/build_body.py` / `build_lung.py` / `verify_fbx.py`（Blender 5.2.3 无头）。
+- **科学文案**：`docs/scale-journey-science.md`（152 行）：五题 + 正误反馈 + 事实 + 一手来源
+  （FDA label / UniProt P00533 / PMID 12196540 / 15118073 / ACS / NCI）；许可表（PDB CC0、Z-Anatomy
+  CC BY-SA 4.0、BodyParts3D CC BY 4.0、HPA CC BY 4.0）。**无换题**；index 从 0。
+- **测试**：`Assets/Editor/ScaleJourneyTest.cs`（按 5 进入→错题不前进→答对继续→ESC→交棒→兜底路径）。
+  **核心回归 20/20 PASS**（`Logs/regress/regress-20261224-195752.txt`）；ScaleJourneyTest 单独一轮 332 条
+  PASS（`regress-20261224-195626.txt`）；`UiCheck` / `FlowTest` 亦 PASS。
+- **截图**：`Assets/Editor/ShotScale.cs`（1280×720，/tmp/scale_stage0..5.png + stage0_ok.png），
+  已 modlens 复核 stage0（人体 + 问题卡片齐全）。
+- **构建**：bundleVersion 0.3.0 → `Builds/Desktop/HandDock-v0.3.0.app`（112,127,066 B）、
+  `Builds/Windows-v0.3.0/`（89,659,338 B）、`Builds/HandDock-v0.3.0.apk`（31,315,563 B）；zip 与 `releases/v0.3.0/`。
+- **文档**：README v0.3（尺度之旅章节 + 诚实口径 + Z-Anatomy 署名）、PRD v0.3（F14 + §3.4 + 第三迭代）、
+  CHANGELOG v0.3.0、GOVERNANCE 表、docs/使用说明.md、TESTING.md 数字。
+
+**别踩的坑**：① modlens 在进程里带的 `http_proxy=127.0.0.1:65532` 是死的 → 调 CLI 要
+`env -u http_proxy -u https_proxy -u HTTP_PROXY -u HTTPS_PROXY -u all_proxy -u ALL_PROXY`；
+② Blender 无头导出 FBX 后必须把 `bpy.ops.export_scene.fbx(...)` 的 `global_scale=1` 且 `apply_unit_scale=True`
+（否则 1.7 m 变 100×）；③ Unity 批处理 ScreenSpaceOverlay 画布不进相机渲染 → 截图时临时改
+`RenderMode.ScreenSpaceCamera` + `worldCamera = sj.Cam`（见 ShotScale.Shoot）；④ 一次只让一个 Unity 跑
+（`mkdir /tmp/handdock-unity.lock`）。
+**下一步**：① 头显实机看尺度之旅转场（等设备）；② 考虑把 stage2/3 的示意体做得更精致（现在简单球/膜）；
+③ 开题 PPT 补充「尺度之旅」页（等用户叫）；④ 把 `results/scale-preview/*.png` 与六站截图拷进
+`screenshots/` 并在 README 引用（可选）。

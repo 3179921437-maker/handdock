@@ -1,0 +1,71 @@
+{
+ "file": "UnityMolVR/Assets/Resources/Scale/lung.fbx",
+ "objects_total": 1,
+ "object_types": [
+  "MESH"
+ ],
+ "mesh_count": 1,
+ "total_verts": 13817,
+ "total_tris": 27498,
+ "bbox_min": [
+  -0.13113,
+  -0.09289,
+  -0.13202
+ ],
+ "bbox_max": [
+  0.12985,
+  0.09288,
+  0.13202
+ ],
+ "size": [
+  0.26098,
+  0.18576,
+  0.26404
+ ],
+ "items": [
+  {
+   "name": "lung",
+   "parent": null,
+   "verts": 13817,
+   "tris": 27498,
+   "min": [
+    -0.13113,
+    -0.09289,
+    -0.13202
+   ],
+   "max": [
+    0.12985,
+    0.09288,
+    0.13202
+   ],
+   "size": [
+    0.26098,
+    0.18576,
+    0.26404
+   ],
+   "location": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rotation_euler": [
+    -0.0,
+    0.0,
+    0.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "materials": [
+    "LungLeft",
+    "LungRight"
+   ],
+   "faces_by_material": {
+    "0": 13122,
+    "1": 14376
+   }
+  }
+ ]
+}

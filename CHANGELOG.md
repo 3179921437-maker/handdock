@@ -6,6 +6,55 @@
 
 ---
 
+## v0.3.0 — 2026-12-24
+
+主题：**尺度之旅 —— 从器官到分子**（人体 → 肺 → 细胞 → 膜上 EGFR → ATP 口袋 → 1M17）。
+
+### Added
+
+- **尺度之旅**（`Assets/Scripts/ScaleJourney.cs` + `GameApp.cs`）
+  - 选关页按 `5` 进入；六站 `~1.7 m → ~10 cm → ~10 μm → ~100 nm → ~2 nm → Å`：
+    人体 · 找肺 → 肺 · 癌变起点 → 细胞 · 生长信号 → 膜上 EGFR → ATP 口袋 → 对接 · 1M17。
+  - 每站一道选择题：答错给反馈不前进；答对后 Enter / 空格才继续放大。第 6 站「对接 · 1M17」
+    没有选项，只有「把 erlotinib 摆进 ATP 口袋。」与「进入 EGFR 关」→ `StartLevel(1)`。
+  - 每站有尺标（当前尺度黄色高亮）、事实 / 来源、常驻口径「器官：真实解剖数据 · 细胞/膜：示意 ·
+    分子：PDB 1M17 + erlotinib」；stage 2/3 标「示意」；stage 3–5 写明「1M17 = 野生型 kinase
+    domain（671–998），不是全长、不是突变体」。
+  - 3D：stage 0 用真 `Scale/body`（Z-Anatomy 肌肉人体，1.70 m）并高亮 `Scale/lung`；
+    stage 1 用真 `Scale/lung`；stage 2–4 是程序化示意体（细胞 / 膜 / 口袋）。AnimEnv.On=false
+    时瞬时到位；`ScaleJourney.DisableModelResources` 的 primitive 兜底路径也过测试。
+  - 输入：`1`–`4` 选项（也可点按钮）、`Enter` / 空格继续、`ESC` 回选关；
+    `ScaleJourney.Active` 期间 `GameApp` 的全局热键整体让位。
+- **解剖资产管线** `tools/scale-assets/`（Blender 5.2.3 无头脚本，Z-Anatomy → Unity）
+  - `Scale/body.fbx` 27,630 tris / 14,803 verts（MuscularSystem100，683 mesh join → Decimate，1.70 m）
+  - `Scale/lung.fbx` 27,498 tris / 13,817 verts（Visceral100 五叶 join，材质 LungLeft / LungRight）
+  - `results/scale-preview/body.png`、`lung.png`；`results/scale-assets.md`（数字 / 许可 / 坑）
+- **`docs/scale-journey-science.md`**：五题文案 + 答题反馈 + 事实 + 一手来源
+  （FDA label / UniProt P00533 / PMID 12196540 / 15118073 / ACS / NCI）+ 许可表。
+- **`Assets/Editor/ShotScale.cs`**：六站实机截图脚本（batchmode，1280×720）。
+- **`Assets/Editor/ScaleJourneyTest.cs`**：按 5 进入 → 错题不前进 → 答对继续 → ESC → 交棒
+  EGFR 关 → 禁用真资源兜底路径。
+
+### Tests
+
+- 核心回归 **20/20 PASS**：`Logs/regress/regress-20261224-195752.txt`
+  （原 19 + `ScaleJourneyTest`）；`ScaleJourneyTest` 单独一轮 332 条 PASS（`regress-20261224-195626.txt`）。
+- 六站截图经 modlens 复核（stage 0 人体 / 肺在画面、文字不越界）。
+
+### Changed
+
+- `GameApp.cs`：选关脚注加「5 尺度之旅」；`StartScaleJourney()`；`ShowSelect` / `StartLevel`
+  先 `ScaleJourney.ForceClose()`；`KeyProbe` / `KeyDown` 测试钩子。
+- 文档：README / PRD 升 v0.3（新增「尺度之旅」章节与 F14）；
+  GOVERNANCE 增加 v0.3.0 记录；`docs/使用说明.md` 增加尺度之旅一节。
+
+### Known / not done
+
+- **细胞 / 膜上 EGFR 层是示意**（无权威 3D 数据集）；1M17 是野生型 EGFR 激酶结构域，不是全长、不是突变体。
+- 头显实机仍未验（等设备）；窗口播放器的真实视觉观感建议人眼过一遍（batchmode 截图已做）。
+
+---
+
 ## v0.2.0 — 2026-12-24
 
 主题：**看得见的证据 + 看得见的学习过程**（选关任务板 / 关键接触 / 学习档案·监管台）。

@@ -1,0 +1,69 @@
+{
+ "file": "UnityMolVR/Assets/Resources/Scale/body.fbx",
+ "objects_total": 1,
+ "object_types": [
+  "MESH"
+ ],
+ "mesh_count": 1,
+ "total_verts": 14803,
+ "total_tris": 27630,
+ "bbox_min": [
+  -0.33164,
+  -0.1333,
+  -0.00084
+ ],
+ "bbox_max": [
+  0.33164,
+  0.13758,
+  1.70178
+ ],
+ "size": [
+  0.66328,
+  0.27088,
+  1.70262
+ ],
+ "items": [
+  {
+   "name": "body",
+   "parent": null,
+   "verts": 14803,
+   "tris": 27630,
+   "min": [
+    -0.33164,
+    -0.1333,
+    -0.00084
+   ],
+   "max": [
+    0.33164,
+    0.13758,
+    1.70178
+   ],
+   "size": [
+    0.66328,
+    0.27088,
+    1.70262
+   ],
+   "location": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rotation_euler": [
+    -0.0,
+    0.0,
+    0.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "materials": [
+    "BodyMuscle"
+   ],
+   "faces_by_material": {
+    "0": 27630
+   }
+  }
+ ]
+}

@@ -1,0 +1,75 @@
+{
+  "image": "/Users/redz/Documents/deepseek-harness/default-workspace/molecular-docking-vr/tools/scale-assets/body_remesh_test.png",
+  "provider": "openai",
+  "result": {
+    "summary": "The image displays a 3D rendered model of a male human figure standing upright against a solid grey background. The model is untextured, rendered in a matte grey material that highlights its geometry. While the figure is complete from head to toe with all limbs present, it exhibits significant topological artifacts, including strange indentations, holes, and protrusions on the face, chest, groin, and lower legs.",
+    "ocr": {
+      "full_text": "",
+      "lines": []
+    },
+    "layout": {
+      "regions": [
+        {
+          "type": "image",
+          "reading_order": 1,
+          "text": "3D model of a human"
+        }
+      ]
+    },
+    "semantics": {
+      "scene": "3D modeling software viewport or render preview",
+      "intent": "To display the geometry and topology of a human 3D model",
+      "entities": [
+        {
+          "name": "Human 3D model",
+          "type": "object",
+          "evidence": "Center of the image"
+        }
+      ],
+      "relations": []
+    },
+    "visual": {
+      "dominant_colors": [
+        "grey",
+        "black"
+      ],
+      "style": "3D untextured render",
+      "notes": [
+        "The model is a male figure in a standing pose with arms slightly away from the body.",
+        "There are visible mesh errors: dark spots/holes on the face, a vertical line of indentations on the chest, dark spots in the groin area, and vertical streak-like deformations on the lower legs.",
+        "The overall shape is anatomically proportioned, but the surface topology is flawed."
+      ]
+    },
+    "uncertainty": [
+      "It is unclear if the deformations are intentional artistic choices (like a zombie or damaged skin) or simply poor topology/mesh errors."
+    ]
+  },
+  "meta": {
+    "generatedAt": "2026-12-24T11:33:12.251Z",
+    "model": "qwen3.8-flash",
+    "conversationId": null,
+    "durationSeconds": 12.859,
+    "usage": {
+      "prompt_tokens": 1792,
+      "total_tokens": 2892,
+      "completion_tokens": 1100,
+      "prompt_tokens_details": {
+        "cached_tokens": 512,
+        "image_tokens": 627,
+        "text_tokens": 1165
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 654,
+        "text_tokens": 445
+      }
+    },
+    "attempts": [
+      {
+        "provider": "openai",
+        "ok": true,
+        "durationSeconds": 12.86
+      }
+    ],
+    "warnings": []
+  }
+}

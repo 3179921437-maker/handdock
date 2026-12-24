@@ -13,6 +13,16 @@ public class GameApp : MonoBehaviour
 {
     public static GameApp I { get; private set; }
 
+    // 键盘输入的测试钩子：editmode 批处理里没有真实输入，测试可以挂一个假 probe
+    // 再 SendMessage("Update") 走真实的热键分支（跑 UiCheck/FlowTest 时 KeyProbe 为 null，
+    // 仍然走 Input.GetKeyDown，行为不变）。
+    public static System.Func<KeyCode, bool> KeyProbe;
+
+    public static bool KeyDown(KeyCode key)
+    {
+        return KeyProbe != null ? KeyProbe(key) : Input.GetKeyDown(key);
+    }
+
     /// <summary>拿实例；静态字段在某些构建里可能为 null，兜底找一次。</summary>
     public static GameApp Get()
     {
@@ -159,7 +169,7 @@ public class GameApp : MonoBehaviour
 
         _footText = MakeStretch("Foot", go.transform, 92, 92, 664, 26, 16,
                                 new Color(0.44f, 0.52f, 0.64f), font);
-        _footText.text = "按 1 – 4 选择关卡      ESC 回到这里      T 学习档案";
+        _footText.text = "按 1 – 4 选择关卡      ESC 回到这里      T 学习档案      5 尺度之旅";
 
         // 右下角版本号：与脚注同一行（top 664 / 高 26），靠右对齐单独一块，
         // 免得脚注文本变长时把它挤出屏幕。锚右上 → 任意宽高比都贴右边。
@@ -240,6 +250,8 @@ public class GameApp : MonoBehaviour
 
     public void ShowSelect()
     {
+        if (ScaleJourney.Active) ScaleJourney.ForceClose();
+        if (Ui != null && !Ui.gameObject.activeSelf) Ui.gameObject.SetActive(true);
         if (Demo != null) Demo.Teardown();
         if (_demoRoot != null) { Kill(_demoRoot); _demoRoot = null; }
         Demo = null;
@@ -288,6 +300,9 @@ public class GameApp : MonoBehaviour
     {
         var lv = DockingLevels.Get(i);
         if (lv == null) return;
+
+        if (ScaleJourney.Active) ScaleJourney.ForceClose();
+        if (Ui != null && !Ui.gameObject.activeSelf) Ui.gameObject.SetActive(true);
 
         // 旧关卡必须显式拆掉：DockingDemo.Build 造的相机/灯/分子/画布都是场景根物体，
         // 不在 _demoRoot 下面，只 Kill(_demoRoot) 清不掉（会累积出 3 个相机、3 份分子，
@@ -339,6 +354,21 @@ public class GameApp : MonoBehaviour
         if (AnimEnv.On) StartFade(1f);
     }
 
+    /// <summary>
+    /// 「尺度之旅」：从选关页按 5 进入。关掉选关 UI / BootCam，把舞台交给 ScaleJourney；
+    /// 它自己在 Active 期间从 Update 手里接过热键，结束时回到 ShowSelect 或 StartLevel(1)。
+    /// </summary>
+    public void StartScaleJourney()
+    {
+        if (ScaleJourney.Active || CurrentIndex >= 0 || Demo != null) return;
+        if (ReportOpen) HideReport();
+        if (BootCam != null) BootCam.enabled = false;
+        if (Ui != null) Ui.gameObject.SetActive(false);
+        var go = new GameObject("ScaleJourney");
+        var sj = go.AddComponent<ScaleJourney>();
+        sj.Begin(this);
+    }
+
     public void ShowTip(string text, float seconds)
     {
         if (DebugFlags.Clean) return;   // 出图模式不要居中大段提示
@@ -388,30 +418,35 @@ public class GameApp : MonoBehaviour
     {
         StepAnimation(Time.deltaTime);
 
+        // 尺度之旅激活时，GameApp 的 1–4 / N / B / T / ESC 热键全部让位；
+        // 它自己处理 ESC→选关、数字→答题、Enter/Space→继续。
+        if (ScaleJourney.Active) { ScaleJourney.I.TickInput(); return; }
+
         // 学习档案 · 监管台（选关页按 T）：打开时吃掉所有热键，防止误进关
         if (_report != null && _report.gameObject.activeSelf)
         {
-            if (Input.GetKeyDown(KeyCode.T) || Input.GetKeyDown(KeyCode.Escape)) { HideReport(); return; }
-            if (Input.GetKeyDown(KeyCode.X)) { ReportClearStep(); return; }
+            if (KeyDown(KeyCode.T) || KeyDown(KeyCode.Escape)) { HideReport(); return; }
+            if (KeyDown(KeyCode.X)) { ReportClearStep(); return; }
             return;
         }
-        if (CurrentIndex < 0 && Demo == null && Input.GetKeyDown(KeyCode.T)) { ShowReport(); return; }
+        if (CurrentIndex < 0 && Demo == null && KeyDown(KeyCode.T)) { ShowReport(); return; }
+        if (CurrentIndex < 0 && Demo == null && KeyDown(KeyCode.Alpha5)) { StartScaleJourney(); return; }
 
         // 结果面板打开时只认两个键，避免误触关卡热键
         if (_resultPanel != null && _resultPanel.activeSelf && Demo != null)
         {
-            if (Input.GetKeyDown(KeyCode.R)) { StartLevel(CurrentIndex); return; }
-            if (Input.GetKeyDown(KeyCode.N)) { NextLevel(); return; }
+            if (KeyDown(KeyCode.R)) { StartLevel(CurrentIndex); return; }
+            if (KeyDown(KeyCode.N)) { NextLevel(); return; }
         }
-        if (Input.GetKeyDown(KeyCode.Alpha1) || Input.GetKeyDown(KeyCode.Keypad1)) StartLevel(0);
-        if (Input.GetKeyDown(KeyCode.Alpha2) || Input.GetKeyDown(KeyCode.Keypad2)) StartLevel(1);
-        if (Input.GetKeyDown(KeyCode.Alpha3) || Input.GetKeyDown(KeyCode.Keypad3)) StartLevel(2);
-        if (Input.GetKeyDown(KeyCode.Alpha4) || Input.GetKeyDown(KeyCode.Keypad4)) StartLevel(3);
-        if (Input.GetKeyDown(KeyCode.Escape) || Input.GetKeyDown(KeyCode.Backspace)) { ShowSelect(); }
-        if (Input.GetKeyDown(KeyCode.N)) NextLevel();
+        if (KeyDown(KeyCode.Alpha1) || KeyDown(KeyCode.Keypad1)) StartLevel(0);
+        if (KeyDown(KeyCode.Alpha2) || KeyDown(KeyCode.Keypad2)) StartLevel(1);
+        if (KeyDown(KeyCode.Alpha3) || KeyDown(KeyCode.Keypad3)) StartLevel(2);
+        if (KeyDown(KeyCode.Alpha4) || KeyDown(KeyCode.Keypad4)) StartLevel(3);
+        if (KeyDown(KeyCode.Escape) || KeyDown(KeyCode.Backspace)) { ShowSelect(); }
+        if (KeyDown(KeyCode.N)) NextLevel();
         // Q 不再绑定"退出"：单手误触直接关掉应用太冒险，退出只走 Cmd+Q
-        if (Input.GetKeyDown(KeyCode.P)) SaveShot();
-        if (Input.GetKeyDown(KeyCode.C)) VrRig.Recenter();
+        if (KeyDown(KeyCode.P)) SaveShot();
+        if (KeyDown(KeyCode.C)) VrRig.Recenter();
 
         if (_toastText != null && _toastText.text.Length > 0 && Time.time > _toastUntil)
             _toastText.text = "";

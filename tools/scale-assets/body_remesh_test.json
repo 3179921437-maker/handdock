@@ -1,0 +1,63 @@
+{
+ "source": "tools/scale-assets/_src/MuscularSystem100.fbx",
+ "mode": "remesh",
+ "blender": "5.2.3 LTS",
+ "source_meshes_with_tris": 683,
+ "source_meshes_total": 686,
+ "dropped_zero_tri_meshes": [
+  "Cross Section X.001",
+  "Cross Section Z.001",
+  "Cross Section Y.001"
+ ],
+ "source_verts": 1166469,
+ "source_tris": 2323575,
+ "joined_tris": 2323575,
+ "joined_verts": 1166469,
+ "pre_decimate_tris": 574164,
+ "decimate_ratio": 0.048767,
+ "final_tris": 28000,
+ "final_verts": 13372,
+ "bbox_before_recenter": {
+  "min": [
+   -0.33539,
+   -0.13743,
+   0.00645
+  ],
+  "max": [
+   0.33539,
+   0.13111,
+   1.70758
+  ],
+  "size": [
+   0.67078,
+   0.26855,
+   1.70113
+  ]
+ },
+ "bbox_after": {
+  "min": [
+   -0.33476,
+   -0.13417,
+   -3e-05
+  ],
+  "max": [
+   0.33447,
+   0.13456,
+   1.70055
+  ],
+  "size": [
+   0.66923,
+   0.26873,
+   1.70058
+  ]
+ },
+ "origin": "ground plane between the feet: x=0 mid-sagittal, y=bbox depth centre, z=bbox min (translated to 0)",
+ "orientation_blender": "+X = anatomical LEFT, -Y = ANTERIOR (front), +Z = SUPERIOR (up)",
+ "material": {
+  "name": "BodyMuscle",
+  "hex": "#D8C7B5"
+ },
+ "object_name": "body",
+ "mesh_name": "body",
+ "seconds": 7.2
+}

@@ -1,0 +1,174 @@
+{
+ "source": "/tmp/Visceral100.fbx",
+ "out_fbx": "UnityMolVR/Assets/Resources/Scale/lung.fbx",
+ "out_png": "results/scale-preview/lung.png",
+ "blender": "5.2.3 LTS",
+ "unit": "metre (Blender scene unit = 1 m)",
+ "orientation_blender": "+X = anatomical LEFT, -Y = ANTERIOR (front), +Z = SUPERIOR (up)",
+ "origin": "mid-sagittal x=0, y/z = geometric centre of the five-lobe bbox; origin at (0,0,0) after recentering",
+ "origin_world_before_recenter": [
+  0.0,
+  -0.00962,
+  1.299
+ ],
+ "source_five_lobes": {
+  "Superior lobe of left lung": {
+   "verts": 4662,
+   "tris": 9290,
+   "min": [
+    0.00886,
+    -0.10149,
+    1.21952
+   ],
+   "max": [
+    0.12298,
+    0.06928,
+    1.43102
+   ],
+   "size": [
+    0.11412,
+    0.17077,
+    0.2115
+   ]
+  },
+  "Inferior lobe of left lung": {
+   "verts": 4637,
+   "tris": 9258,
+   "min": [
+    0.01839,
+    -0.09915,
+    1.16698
+   ],
+   "max": [
+    0.12985,
+    0.08277,
+    1.36047
+   ],
+   "size": [
+    0.11146,
+    0.18191,
+    0.19349
+   ]
+  },
+  "Superior lobe of right lung": {
+   "verts": 3902,
+   "tris": 7748,
+   "min": [
+    -0.11817,
+    -0.08428,
+    1.29209
+   ],
+   "max": [
+    -0.00796,
+    0.07138,
+    1.42948
+   ],
+   "size": [
+    0.11021,
+    0.15566,
+    0.13739
+   ]
+  },
+  "Middle lobe of right lung": {
+   "verts": 3708,
+   "tris": 7396,
+   "min": [
+    -0.12358,
+    -0.10247,
+    1.21556
+   ],
+   "max": [
+    -0.00574,
+    0.04751,
+    1.31918
+   ],
+   "size": [
+    0.11784,
+    0.14999,
+    0.10362
+   ]
+  },
+  "Inferior lobe of right lung": {
+   "verts": 4231,
+   "tris": 8452,
+   "min": [
+    -0.13113,
+    -0.09258,
+    1.1699
+   ],
+   "max": [
+    -0.00274,
+    0.08324,
+    1.35038
+   ],
+   "size": [
+    0.12839,
+    0.17583,
+    0.18048
+   ]
+  }
+ },
+ "source_tris": 42144,
+ "source_verts": 21140,
+ "decimate_ratio": 0.65252,
+ "final_tris": 27498,
+ "final_verts": 13817,
+ "bbox_before": {
+  "min": [
+   -0.13113,
+   -0.10247,
+   1.16698
+  ],
+  "max": [
+   0.12985,
+   0.08324,
+   1.43102
+  ],
+  "size": [
+   0.26098,
+   0.18572,
+   0.26404
+  ]
+ },
+ "bbox_after": {
+  "min": [
+   -0.13113,
+   -0.09289,
+   -0.13202
+  ],
+  "max": [
+   0.12985,
+   0.09288,
+   0.13202
+  ],
+  "size": [
+   0.26098,
+   0.18576,
+   0.26404
+  ]
+ },
+ "materials": [
+  {
+   "slot": 0,
+   "name": "LungLeft",
+   "hex": "#E07A7A",
+   "faces": 13122
+  },
+  {
+   "slot": 1,
+   "name": "LungRight",
+   "hex": "#6FA8DC",
+   "faces": 14376
+  }
+ ],
+ "islands": [
+  3312,
+  3274,
+  2918,
+  2420,
+  1893
+ ],
+ "island_count": 5,
+ "object_name": "lung",
+ "mesh_name": "lung"
+}
