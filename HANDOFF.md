@@ -896,7 +896,7 @@ https://github.com/settings/tokens 删掉**。SSH 已接管推送，删掉不影
 
 ### 2026-12-26 13:30 追加：移交 Antigravity
 
-- 用户决定把项目转到 Antigravity：整份项目复制到 `~/Antigravity/`（`cp -Rc`，APFS clone），旧目录原样保留。
+- 用户决定把项目转到 Antigravity：`~/Antigravity/` 现在是同一个项目的副本（源码/文档/结果 rsync 过去；`UnityMolVR/Library`、`UnityMolVR/Builds`、`pipeline/_env` 三个大目录用符号链接指回旧目录）。旧目录是 12-26 13:41 的**冻结副本**，以后只在 `~/Antigravity/` 上改。
 - 新增根目录 `AGENTS.md`（Antigravity 的 workspace rules，约 9KB）：读序、目录、常用命令、雷区、发布规矩、迁移清单、未完成 backlog。
 - 修 README 顶行残留的 `v0.4` → `v0.3.0`；README 文档索引加 AGENTS.md 行。
 - 未改代码/数据；最后回归仍为 `Logs/regress/regress-20261224-220538.txt` 20/20 PASS。
