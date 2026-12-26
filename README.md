@@ -1,6 +1,6 @@
 # HandDock — VR 分子对接工作台
 
-> 元宇宙技术与应用 · 课程大作业 · v0.4
+> 元宇宙技术与应用 · 课程大作业 · v0.3.0
 > 把药物分子放进靶点口袋，看它到底合不合适。
 
 **仓库**：https://github.com/3179921437-maker/handdock ｜ **版本**：`v0.3.0`
@@ -282,6 +282,7 @@ HUD 上的分数是 AutoDock Vina 近似打分函数的**相对值**，不是实
 | 监管 / 评审 / 合规边界（G0–G4、学习档案） | `GOVERNANCE.md` |
 | 版本变化 | `CHANGELOG.md` |
 | 版本存档 / 回退旧版 | `releases/README.md` |
+| 移交给 Antigravity 后从哪读起 / 命令 / 雷区 | `AGENTS.md` |
 | 怎么玩 | `docs/使用说明.md` |
 | 尺度之旅的科学依据与来源 | `docs/scale-journey-science.md` |
 | 解剖资产的来源 / 许可 / 数字 | `results/scale-assets.md` |

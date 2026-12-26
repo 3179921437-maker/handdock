@@ -2,6 +2,8 @@
 
 更新：2026-12-24 22:08 · DSH
 
+> 2026-12-26：已移交 Antigravity（workspace `~/Antigravity/`）。**接手先读根目录 `AGENTS.md`**（入口 / 命令 / 雷区 / 迁移清单）。以下为 DSH 留下的记录。
+
 ## 目标
 开题已顺延到 **2027-01-05～07**（原 2026-12-10 取消），交付 **14 页 PPT**（按老师模板四段式：为什么做 / 做什么 /
 怎么做技术路线 / 预期成果）+ **四人分工** + 汇报讲稿（老师说明这是介绍，不是答辩）。作品本身是 Unity VR 分子对接工具。
@@ -891,3 +893,11 @@ https://github.com/settings/tokens 删掉**。SSH 已接管推送，删掉不影
 
 **下一步**：① 等用户再跑一下开场，确认转视角→推进后不再空画面；② 头显到位后照 `docs/头显验收清单.md` 验
 （含新增的 1a/1b/1c 开场项）；③ 其它同前（开题 PPT / 演示视频等用户叫）。
+
+### 2026-12-26 13:30 追加：移交 Antigravity
+
+- 用户决定把项目转到 Antigravity：整份项目复制到 `~/Antigravity/`（`cp -Rc`，APFS clone），旧目录原样保留。
+- 新增根目录 `AGENTS.md`（Antigravity 的 workspace rules，约 9KB）：读序、目录、常用命令、雷区、发布规矩、迁移清单、未完成 backlog。
+- 修 README 顶行残留的 `v0.4` → `v0.3.0`；README 文档索引加 AGENTS.md 行。
+- 未改代码/数据；最后回归仍为 `Logs/regress/regress-20261224-220538.txt` 20/20 PASS。
+- 接手请读 `AGENTS.md`；下一步：等用户手测开场 / 头显到了按 `docs/头显验收清单.md`。
